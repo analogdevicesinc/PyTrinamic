@@ -12,7 +12,7 @@ class TMC6460_eval(TMCLEval):
     """
     def __init__(self, connection, module_id=1):
         TMCLEval.__init__(self, connection, module_id)
-        self.ics = [TMC6460(connection)]
+        self.ics = [TMC6460()]
 
     def write_register(self, register_address, value):
         return self._connection.write_mc(register_address, value, self._module_id)

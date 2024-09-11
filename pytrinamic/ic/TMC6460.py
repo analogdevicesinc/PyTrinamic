@@ -18,7 +18,6 @@ class TMC6460(TMCIc):
     miniaturization.
     """
 
-    def __init__(self, connection=None):
+    def __init__(self):
         super().__init__("TMC6460", self.__doc__)
-        self._connection = connection
         self.register_map = TMC6460Map()
