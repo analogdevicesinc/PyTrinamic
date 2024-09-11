@@ -1,8 +1,5 @@
 ################################################################################
-# Copyright © 2019 TRINAMIC Motion Control GmbH & Co. KG
-# (now owned by Analog Devices Inc.),
-#
-# Copyright © 2023 Analog Devices Inc. All Rights Reserved.
+# Copyright © 2024 Analog Devices Inc. All Rights Reserved.
 # This software is proprietary to Analog Devices, Inc. and its licensors.
 ################################################################################
 
@@ -20,7 +17,7 @@ class TMC6460(TMCIc):
     speed / torque motion control with unrivalled
     miniaturization.
     """
-    
+
     def __init__(self, connection=None):
         super().__init__("TMC6460", self.__doc__)
         self._connection = connection
