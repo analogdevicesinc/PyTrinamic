@@ -3,8 +3,8 @@
 # This software is proprietary to Analog Devices, Inc. and its licensors.
 ################################################################################
 
-from ..ic import TMCIc
-from .TMC6460map import TMC6460Map
+from ...ic import TMCIc
+from .TMC6460map import TM10Map
 
 
 class TMC6460(TMCIc):
@@ -20,4 +20,4 @@ class TMC6460(TMCIc):
 
     def __init__(self):
         super().__init__("TMC6460", self.__doc__)
-        self.register_map = TMC6460Map()
+        self.register_map = TM10Map(0)
