@@ -17,7 +17,7 @@ class TMC6460(TMCIc):
     speed / torque motion control with unrivalled
     miniaturization.
     """
+    REGMAP = TM10Map(0)
 
     def __init__(self):
         super().__init__("TMC6460", self.__doc__)
-        self.register_map = TM10Map(0)

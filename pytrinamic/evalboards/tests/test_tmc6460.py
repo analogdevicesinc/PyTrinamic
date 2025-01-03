@@ -25,7 +25,7 @@ def test_tmc6460_eval_read_write(mocker):
     read_reg_fn_spy = mocker.spy(mock_tmcl_interface, "read_register")
     write_reg_fn_spy = mocker.spy(mock_tmcl_interface, "write_register")
     tmc6460_eval = TMC6460_eval(mock_tmcl_interface)
-    map = tmc6460_eval.ics[0].register_map
+    map = tmc6460_eval.ics[0].REGMAP
 
     # Check register read
     tmc6460_eval.read(map.CHIP.REVISION)
