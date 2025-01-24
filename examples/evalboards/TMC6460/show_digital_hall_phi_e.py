@@ -30,13 +30,6 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
-    # Check motor settings
-    motor_type = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE)
-    print(f"Motor type: {motor_type}")
-
-    pole_pairs = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS)
-    print(f"Pole pairs: {pole_pairs}")
-
     # ADC and CSA setup
     tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1)
 
@@ -85,21 +78,17 @@ with ConnectionManager().connect() as my_interface:
 
     # At this stage the motor should start turning slowly.
     # Let us collect some data and plot the results to check the hall sensor.
-    lHallPhiE = list()
-    lRampPhiE = list()
+    l_hall_phi_e = list()
+    l_ramp_phi_e = list()
     times = list()
     
     print("Collecting data for 5 seconds..., please wait.")
-    startTime = time.time()
-    while (time.time() - startTime) < 5:
-        # measure
-        hall_phi_e = tmc6460_eval.read(TMC6460.REGMAP.FEEDBACK.CONVERTED_DATA.PHI_CONVERTED_A)
-        ramp_phi_e = tmc6460_eval.read(TMC6460.REGMAP.RAMPER.PHI_E)
-
-        # log
-        lHallPhiE.append(hall_phi_e)
-        lRampPhiE.append(ramp_phi_e)
-        times.append(time.time() - startTime)
+    start_time = time.time()
+    while (time.time() - start_time) < 5:
+        # measure & log
+        l_hall_phi_e.append(tmc6460_eval.read(TMC6460.REGMAP.FEEDBACK.CONVERTED_DATA.PHI_CONVERTED_A))
+        l_ramp_phi_e.append(tmc6460_eval.read(TMC6460.REGMAP.RAMPER.PHI_E))
+        times.append(time.time() - start_time)
         time.sleep(0.01)
 
     # Stop motor
@@ -113,8 +102,8 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.EXT_CTRL.VOLTAGE.UD, 0)
 
     fig, ax = plt.subplots()
-    ax.plot(times, lRampPhiE, 'b-', label='RAMPER_PHI_E')
-    ax.plot(times, lHallPhiE, 'r-', label='HALL_PHI_E')
+    ax.plot(times, l_ramp_phi_e, 'b-', label='RAMPER_PHI_E')
+    ax.plot(times, l_hall_phi_e, 'r-', label='HALL_PHI_E')
     ax.legend()
     ax.set_xlabel('Time [s]')
     ax.set_ylabel('PHI_E [internal units]')

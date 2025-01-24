@@ -9,7 +9,8 @@ from pytrinamic.evalboards import TMC6460_eval
 from pytrinamic.tmcl import TMCLCommand
 
 with ConnectionManager().connect() as my_interface:
-    # This line is necessary to assign when autodetection in the Landungsbruecke fails. This will be fixed in future firmware release.
+    # This line is necessary to assign when autodetection in the Landungsbruecke fails.
+    # This will be fixed in future firmware release.
     my_interface.send(TMCLCommand.ASSIGNMENT, 3, 0, 32)
 
     tmc6460_eval = TMC6460_eval(my_interface)

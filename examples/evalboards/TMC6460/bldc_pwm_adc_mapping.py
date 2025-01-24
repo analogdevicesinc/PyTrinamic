@@ -31,13 +31,6 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
-    # Check motor settings
-    motor_type = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE)
-    print(f"Motor type: {motor_type}")
-
-    pole_pairs = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS)
-    print(f"Pole pairs: {pole_pairs}")
-
     # ADC and CSA setup
     tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1)
 
@@ -71,38 +64,29 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.EXT_CTRL.VOLTAGE.UD, 1500)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 2000)
 
-    lAdcU = list()
-    lAdcV = list()
-    lAdcW = list()
+    l_adc_u = list()
+    l_adc_v = list()
+    l_adc_w = list()
 
-    lPwmU = list()
-    lPwmV = list()
-    lPwmW = list()
+    l_pwm_u = list()
+    l_pwm_v = list()
+    l_pwm_w = list()
     times = list()
 
     print("Collecting data for 5 seconds..., please wait.")
-    startTime = time.time()
-    while (time.time() - startTime) < 5:
-        # measure
-        adc_i_u = tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IW_IU.IU)
-        adc_i_v = tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IV.IV)
-        adc_i_w = tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IW_IU.IW)
-
+    start_time = time.time()
+    while (time.time() - start_time) < 5:
+        # measure & log
+        l_adc_u.append(tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IW_IU.IU))
+        l_adc_v.append(tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IV.IV))
+        l_adc_w.append(tmc6460_eval.read(TMC6460.REGMAP.MCC_ADC.IW_IU.IW))
+        
         # scaled PWM values with added harmonic signal (if enabled)
         # centered around 0 to better visualize PWM and corresponding ADC tuples
-        pwm_u = tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_V_U.PWM_U) - 0x7FFF
-        pwm_v = tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_V_U.PWM_V) - 0x7FFF
-        pwm_w = tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_W.PWM_W) - 0x7FFF
-
-        # log
-        lAdcU.append(adc_i_u)
-        lAdcV.append(adc_i_v)
-        lAdcW.append(adc_i_w)
-
-        lPwmU.append(pwm_u)
-        lPwmV.append(pwm_v)
-        lPwmW.append(pwm_w)
-        times.append(time.time() - startTime)
+        l_pwm_u.append(tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_V_U.PWM_U) - 0x7FFF)
+        l_pwm_v.append(tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_V_U.PWM_V) - 0x7FFF)
+        l_pwm_w.append(tmc6460_eval.read(TMC6460.REGMAP.FOC.PWM_W.PWM_W) - 0x7FFF)
+        times.append(time.time() - start_time)
 
         time.sleep(0.01)
 
@@ -117,11 +101,11 @@ with ConnectionManager().connect() as my_interface:
 
     # plot phase U
     fig, ax = plt.subplots()
-    ax.plot(times, lAdcU, 'r-', label='ADC_I_U')
-    ax.plot(times, lAdcV, 'b-', label='ADC_I_V')
-    ax.plot(times, lAdcW, 'k-', label='ADC_I_W')
-    ax.plot(times, lPwmU, 'r--', label='PWM_U')
-    ax.plot(times, lPwmV, 'b--', label='PWM_V')
-    ax.plot(times, lPwmW, 'k--', label='PWM_W')
+    ax.plot(times, l_adc_u, 'r-', label='ADC_I_U')
+    ax.plot(times, l_adc_v, 'b-', label='ADC_I_V')
+    ax.plot(times, l_adc_w, 'k-', label='ADC_I_W')
+    ax.plot(times, l_pwm_u, 'r--', label='PWM_U')
+    ax.plot(times, l_pwm_v, 'b--', label='PWM_V')
+    ax.plot(times, l_pwm_w, 'k--', label='PWM_W')
     ax.legend(loc='best')
     plt.show()

@@ -28,13 +28,6 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
-    # Check motor settings
-    motor_type = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE)
-    print(f"Motor type: {motor_type}")
-
-    pole_pairs = tmc6460_eval.read(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS)
-    print(f"Pole pairs: {pole_pairs}")
-
     # ADC and CSA setup
     tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1)
 
@@ -68,8 +61,8 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.EXT_CTRL.VOLTAGE.UD, 1500)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 2000)
 
-    startTime = time.time()
-    while (time.time() - startTime) < 5:
+    start_time = time.time()
+    while (time.time() - start_time) < 5:
         time.sleep(0.1)
 
     # Stop motor
