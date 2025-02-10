@@ -7,6 +7,7 @@ from pytrinamic.evalboards import TMCLEval
 from pytrinamic.ic import RegisterApiDevice
 from pytrinamic.ic import TMC6460
 from pytrinamic.tmcl import TMCLCommand
+from pytrinamic.datalogger import DataLogger
 
 
 class TMC6460_eval(RegisterApiDevice):
@@ -16,6 +17,7 @@ class TMC6460_eval(RegisterApiDevice):
         self._connection = connection
         self._module_id = module_id
         self.ics = [TMC6460()]
+        self.datalogger = DataLogger(connection, module_id)
 
     def write_register(self, register_address, block, value):
         """Implementation of the RegisterApiDevice::write_register() function."""
