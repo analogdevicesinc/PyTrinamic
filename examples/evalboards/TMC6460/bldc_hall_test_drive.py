@@ -1,0 +1,296 @@
+################################################################################
+# Copyright © 2025 Analog Devices Inc. All Rights Reserved.
+# This software is proprietary to Analog Devices, Inc. and its licensors.
+################################################################################
+
+"""
+This script configures the TMC6460 to run a test drive in torque mode (closed loop).
+A Hall sensor is used to generate Phi E feedback; by default, a Hall sensor Phi E
+offset will be estimated for the connected motor; once an offset is found, the
+script can be modified to make use of such offset and skip the estimation step.
+
+This example assumes the use of a QBL4208-61 BLDC motor,
+which has 4 pole pairs and a Hall sensor.
+The Hall sensor is assumed to be connected to the Hall connector of the eval.
+Torque and flux PI coefficients are also set in the script,
+these should also be changed according to the used motor.
+"""
+
+import time
+import statistics
+import matplotlib.pyplot as plt
+
+from pytrinamic.connections import ConnectionManager
+from pytrinamic.ic import TMC6460
+from pytrinamic.evalboards import TMC6460_eval
+
+FIND_NEW_HALL_OFFSET = True
+PRESET_HALL_OFFSET = 0
+
+with ConnectionManager().connect() as my_interface:
+    # Send LB command to assert and deassert TMC6460's sleep pin, thus resetting the IC
+    my_interface.send(144, 1, 0, 0)
+
+    tmc6460_eval = TMC6460_eval(my_interface)
+
+    print()
+    print("Configuring the TMC6460...")
+
+    # ADC AND CSA SETUP
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1) # (default: x1)
+
+    # GATE DRIVER SETUP
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF) # external is more precise (default: INT_IREF)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.NO_LIMIT) # the (default: _200_V_uS) is too slow
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice._50_mOhm) # the (default: _50_mOhm) allows a wider current range
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
+
+    # PWM SETUP
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.PWM_PERIOD.MAX_COUNT, 4800) # f_pwm = 120MHz/max_count; 4800 -> 25kHz
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.PWM.SV_MODE.choice.HARMONIC) # (default: HARMONIC)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.PWM.CHOP.choice.CENTERED) # (default: CENTERED)
+
+    # MOTOR SETUP
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
+
+
+    # IO MATRIX SETUP
+    # Depending on which pins are used for the Hall sensor, the IO matrix has to be set.
+    # Unlike the case of ABN encoders, only a single Hall sensor can be used at a time.
+
+    # Using pins HALL_U, HALL_V, HALL_W (17, 18, 19, resp.):
+    # This is strictly not needed if IC has been reset, as these are the default values.
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.MAIN_FUNC) # (default: MAIN_FUNC)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.MAIN_FUNC) # (default: MAIN_FUNC)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.MAIN_FUNC) # (default: MAIN_FUNC)
+
+    # Example when connecting the Hall sensor to pins ENC_A, ENC_B, ENC_N (14, 15, 16, resp.):
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCA.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCB.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCN.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
+
+
+    # HALL SENSOR SETUP
+    # For digital Hall sensors, only the mapping of the UVW inputs can be set,
+    # the mapping can be changed to correct for signals connected in the
+    # wrong order or to reverse the direction of the detected count.
+    tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, 0) # (default mapping)
+
+
+    # FEEDBACK INPUT SETUP
+    # When the Hall sensor is the only feedback available, one of the feedback channels has
+    # to be used for Phi E generation, and the other for velocity and position feedback.
+    # This step only configures each of the feedback channels; the output of the channels will
+    # be routed to the Phi E generator, velocity meter and/or position decoder at a later step.
+
+    # Channel A will be used for Phi E feedback
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.HALL)
+        # HALL option makes use of value in the field 'HALL.DIG_INFO.COUNT' as
+        # feedback source, this option should be used for Phi E generation
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 2_796_203)
+        # ppr_inv = 2^24 / 6, this is valid when using Hall for Phi E generation
+    # Channel B will be used for velocity and position feedback
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.HALL_COUNT)
+        # HALL_COUNT option makes use of an internal 'HALL_FREE' value (not available as
+        # a register), this option should be used for velocity and position feedback
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 65_536)
+        # ppr_inv = some power of 2 >= 256, this is valid when using the *_COUNT source options.
+        # To understand the logic behind this, consider that 'HALL_FREE' counts the encoder's
+        # pulses without resetting the count on every revolution (as 'HALL.DIG_INFO.COUNT' does);
+        # Then cosider what the 16-bit conversion block does: it multiplies the output of the
+        # chosen source by ppr_inv and right shifts the result by 8 (effectively dividing by 256).
+        # Thus, if we want to keep the HALL_FREE count transparent, we need a ppr_inv of 256.
+        # Using 256 has the advantage of reflecting the 'truest' resolution of the
+        # encoder in the velocity and position values.
+        # If 256 is used for a Hall sensor, however, the resulting measured velocity
+        # values will be too small, which can lead to problems when using the ramper,
+        # as even an acceleration value of 1 will result in high accelerations.
+        # The ppr_inv of 2^16 used in this example shows a better balance.
+
+
+    # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
+    # The input for the Phi E generator, the velocity meter and the position decoder
+    # can be set to track the lookup table (LUT) channel A or B, which accordingly
+    # come from the previously configured feedback channels A and B.
+    # The LUT is deactivated by default, which results in the
+    # feedback channels going through unmodified.
+    # An additional input option is available for the Phi E generator, which takes
+    # the output of the LUT and creates extrapolated values from it. This would
+    # generally be used for very low line count encoders or Hall sensors.
+
+    # Phi E generator
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_SRC.choice.EXT_A)
+        # Phi E generator to use the extrapolator channel A,
+        # which comes from feedback channel A, which in turn
+        # was previously configured with the source of HALL.
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_MUL_FACTOR, 1)
+        # mul_factor = phi encoder to phi e ratio,
+        # for Hall sensors this should be 1
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, PRESET_HALL_OFFSET)
+        # For absolute (or quasi-absolute such a Hall sensor) feedback
+        # sources an appropriate Phi E offset must be specified to
+        # align the motor's Phi E with the sensor's Phi E
+
+    # Velocity Meter(s)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.POSITION_SRC.choice.LOOKUP_B)
+        # Both velocity meters share the same input; in this case make use the LUT
+        # channel B, which was previously configured with the source of HALL_COUNT
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SAMPLING, 0)
+        # Downsampling by skipping every X PWM cycles (default=0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SCALING, 6991)
+        # vel_scaling = 2^24/60,000,000 * f_PWM/(VEL_SAMPLING+1),
+        # f_PWM should be calculated accoriding to the value set in MCC_CONFIG.PWM_PERIOD.MAX_COUNT
+        # This value is used so that the output of both velocity meters have the same resulting scale
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SYNC, 0) # 0=PMW_C(default), 1=PWM_Z
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER.POS_DEV_TIMER, 0xFFF0) # (default=0xFFF0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER.POS_DEV_MIN, 1) # (default=1)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER_FILTER.FILTER_WIDTH, 3) # moving average filter window width (default=0)
+        # The three writes above are used to configure the slow velocity meter
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VEL_OUTPUT_SELECT.choice.SLOW_VEL_METER)
+        # Only one velocity meter can be used as an input for the FOC controller,
+        # however, by configuring both meters already we allow to change
+        # which meter is used at a later point, even on-the-fly 
+
+    # Position decoder
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VEL_SRC.choice.LOOKUP_B)
+        # Position decoder to use LUT channel B, thus HALL_COUNT
+
+    # PI CONTROLLER SETUP
+    # The coefficients for the PI controller will vary from motor to motor and from
+    # setup to setup; ideally they should be tuned on the final mechanical setup.
+    # The values provided here are specific to the motor I'm using
+
+    # Torque and flux PI
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_P, 1) # 0=NO_SHIFT, 1=RSHIFT_8
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_I, 1) # 0=NO_SHIFT, 1=RSHIFT_8
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_I, 250)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_P, 200)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_I, 250)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_P, 200)
+
+    # End of configuration
+
+
+    # FIND AN APPROPRIATE HALL SENSOR OFFSET IF INDICATED
+
+    if FIND_NEW_HALL_OFFSET == True:
+        print()
+        print("Finding a suitable Hall sensor Phi E offset...")
+        # Reset the ramper position and make sure the ramper's Phi E offset has no offset relative to it
+        tmc6460_eval.write(TMC6460.REGMAP.RAMPER.POSITION.POSITION, 0)
+        tmc6460_eval.write(TMC6460.REGMAP.RAMPER.PHI_E.PHI_E_OFFSET, 0)
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, 0)
+
+        # Set ramper for velocity mode and use it to generate a Phi E
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_MODE.choice.RAMP_VELOCITY)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
+
+        # Enable torque control mode (current open loop)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
+        # Set a fixed flux by ramping the value up
+        targetFlux = 15_000
+        targetStep = 1500
+        for flux in range(targetStep, targetFlux, targetStep):
+            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, flux)
+            time.sleep(0.2)
+        time.sleep(1)
+
+        # At this point the motor will be in a known position, electrically speaking
+        # at least; from here, an offset can be found by extracting the difference
+        # from the Hall sensor's Phi E and the ramper's Phi E while the motor turns
+
+        # Configure the datalogger
+        dl = tmc6460_eval.datalogger
+        dl.config.samples_per_channel = 256
+        dl.config.log_data = [
+            TMC6460.REGMAP.RAMPER.PHI_E.PHI_E,
+            TMC6460.REGMAP.FEEDBACK.PHI_E.PHI_E_FOC,
+        ]
+
+        # Start turning the motor and wait a bit until the velocity is reached
+        print("Turning the motor...")
+        tmc6460_eval.write(TMC6460.REGMAP.RAMPER.A_MAX.A_MAX, 250)
+        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 60_000)
+            # The extrapolator block needs to have a minimum update frequency on its input
+            # to start extrapolating, therefore we set a velocity of 60,000 here.
+            # Using lower velocity values might lead to an incorrect offset estimation.
+        while tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED) == 0:
+            time.sleep(0.2)
+
+        # Log the required data
+        print("Retrieving the needed data...")
+        dl.start_logging()
+        dl.wait_till_done()
+
+        # Stop the motor and turn down the set flux
+        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 0)
+        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, 0)
+
+        # Retrieve the logged data
+        dl.download_log()
+
+        # Process the logged data; this implies getting the average difference
+        # between the ramper's Phi E and the Hall sensor's Phi E
+        ramperPhiE = dl.log.data["PHI_E.PHI_E"].samples.copy()
+        hallPhiE = dl.log.data["PHI_E.PHI_E_FOC"].samples.copy()
+        phiEDiff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramperPhiE, hallPhiE)]
+        phiEOffset = int(statistics.mean(phiEDiff))
+
+        # Apply the estimated offset
+        print(f"Estimated offset: {phiEOffset}")
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, phiEOffset)
+
+        # Uncomment to show the plots, useful for debugging
+#        plt.plot(hallPhiE, label='Hall Phi E')
+#        plt.plot(ramperPhiE, label='Ramper Phi E')
+#        plt.plot(phiEDiff, label='Phi E Offset')
+#        plt.legend()
+#        plt.show()
+    else:
+        print()
+        print(f"Using a preset Hall Phi E offset of {PRESET_HALL_OFFSET:,}...")
+    
+    time.sleep(1)
+
+
+    # ALIGN THE MOTOR AND THE CONTROLLER'S PHI E
+    # This is needed ro reliably start moving the motor later
+
+    # Reset the ramper position
+    tmc6460_eval.write(TMC6460.REGMAP.RAMPER.POSITION.POSITION, 0)
+
+    # Set ramper for position mode and use it to generate a Phi E
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_MODE.choice.RAMP_POSITION)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
+
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 5000)
+    time.sleep(1)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
+
+
+    # PERFORM THE TEST DRIVE
+    # When turning the motor in torque mode with a set torque, 
+    # the motor will simply spin as fast as possible;
+    # we do this for some seconds here to show that the Hall sensor has
+    # the right offset and it is correctly being used as a Phi E source
+
+    print()
+    print("Turning the motor in torque mode (current closed loop)...")
+    # Enable torque control mode (current open loop)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.DISABLE)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
+    targetTorque = 10_000
+    targetStep = 1000
+    for torque in range(targetStep, targetTorque, targetStep):
+        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, torque)
+        time.sleep(0.1)
+    for i in range(3):
+        print(f"\r{3-i} s remaining", end='', flush=True)
+        time.sleep(1)
+    print("\rStoping motor...")
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_OFF)
