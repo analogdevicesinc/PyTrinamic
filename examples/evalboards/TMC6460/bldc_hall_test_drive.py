@@ -28,9 +28,6 @@ FIND_NEW_HALL_OFFSET = True
 PRESET_HALL_OFFSET = 0
 
 with ConnectionManager().connect() as my_interface:
-    # Send LB command to assert and deassert TMC6460's sleep pin, thus resetting the IC
-    my_interface.send(144, 1, 0, 0)
-
     tmc6460_eval = TMC6460_eval(my_interface)
 
     print()
@@ -233,8 +230,8 @@ with ConnectionManager().connect() as my_interface:
 
         # Process the logged data; this implies getting the average difference
         # between the ramper's Phi E and the Hall sensor's Phi E
-        ramperPhiE = dl.log.data["PHI_E.PHI_E"].samples.copy()
-        hallPhiE = dl.log.data["PHI_E.PHI_E_FOC"].samples.copy()
+        ramperPhiE = dl.log.data["PHI_E.PHI_E"].samples
+        hallPhiE = dl.log.data["PHI_E.PHI_E_FOC"].samples
         phiEDiff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramperPhiE, hallPhiE)]
         phiEOffset = int(statistics.mean(phiEDiff))
 
@@ -289,7 +286,7 @@ with ConnectionManager().connect() as my_interface:
         tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, torque)
         time.sleep(0.1)
     for i in range(3):
-        print(f"\r{3-i} s remaining", end='', flush=True)
+        print(f"{3-i} s remaining", flush=True)
         time.sleep(1)
     print("\rStoping motor...")
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)

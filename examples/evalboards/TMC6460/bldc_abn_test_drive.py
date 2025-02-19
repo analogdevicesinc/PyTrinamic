@@ -24,9 +24,6 @@ from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 
 with ConnectionManager().connect() as my_interface:
-    # Send LB command to assert and deassert TMC6460's sleep pin, thus resetting the IC
-    my_interface.send(144, 1, 0, 0)
-
     tmc6460_eval = TMC6460_eval(my_interface)
 
     print()
@@ -229,7 +226,7 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 1000)
     for i in range(8):
-        print(f"\r{8-i} s remaining", end='', flush=True)
+        print(f"{8-i} s remaining", flush=True)
         time.sleep(1)
     print("\rStoping motor...")
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
