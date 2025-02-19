@@ -18,14 +18,24 @@ these should also be changed according to the used motor.
 
 import time
 import statistics
-import matplotlib.pyplot as plt
+
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 
 from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 
 FIND_NEW_HALL_OFFSET = True
+SHOW_HALL_OFFSET_PLOTS = False
 PRESET_HALL_OFFSET = 0
+
+if SHOW_HALL_OFFSET_PLOTS and not plt:
+    print("Script is set to show plots but Matplotlib library was not found.")
+    print("Either disable showing the plots or install the needed library.")
+    exit()
 
 with ConnectionManager().connect() as my_interface:
     tmc6460_eval = TMC6460_eval(my_interface)
@@ -234,12 +244,13 @@ with ConnectionManager().connect() as my_interface:
         print(f"Estimated offset: {phi_e_offset}")
         tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, phi_e_offset)
 
-        # Uncomment to show the plots, useful for debugging
-#        plt.plot(hall_phi_e, label='Hall Phi E')
-#        plt.plot(ramper_phi_e, label='Ramper Phi E')
-#        plt.plot(phi_e_diff, label='Phi E Offset')
-#        plt.legend()
-#        plt.show()
+        # Show plots if indicated, useful for debugging
+        if SHOW_HALL_OFFSET_PLOTS:
+            plt.plot(hall_phi_e, label='Hall Phi E')
+            plt.plot(ramper_phi_e, label='Ramper Phi E')
+            plt.plot(phi_e_diff, label='Phi E Offset')
+            plt.legend()
+            plt.show()
     else:
         print()
         print(f"Using a preset Hall Phi E offset of {PRESET_HALL_OFFSET:,}...")
