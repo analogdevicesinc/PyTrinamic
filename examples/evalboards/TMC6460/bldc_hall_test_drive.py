@@ -237,8 +237,10 @@ with ConnectionManager().connect() as my_interface:
         # between the ramper's Phi E and the Hall sensor's Phi E
         ramper_phi_e = dl.log.data["PHI_E.PHI_E"].samples
         hall_phi_e = dl.log.data["PHI_E.PHI_E_FOC"].samples
-        phi_e_diff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
-        phi_e_offset = int(statistics.mean(phi_e_diff))
+        phi_e_diff = [ramper - hall for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
+        # & 0xFFFF is used here to effectively add 2^16 to difference values which
+        # have a negative sign, since the offset value must always be positive
+        phi_e_offset = int(statistics.mean([val & 0xFFFF for val in phi_e_diff]))
 
         # Apply the estimated offset
         print(f"Estimated offset: {phi_e_offset}")
