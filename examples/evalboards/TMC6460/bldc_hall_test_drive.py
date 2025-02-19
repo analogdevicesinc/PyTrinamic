@@ -51,7 +51,6 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
-
     # IO MATRIX SETUP
     # Depending on which pins are used for the Hall sensor, the IO matrix has to be set.
     # Unlike the case of ABN encoders, only a single Hall sensor can be used at a time.
@@ -67,13 +66,11 @@ with ConnectionManager().connect() as my_interface:
     #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCB.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
     #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCN.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
 
-
     # HALL SENSOR SETUP
     # For digital Hall sensors, only the mapping of the UVW inputs can be set,
     # the mapping can be changed to correct for signals connected in the
     # wrong order or to reverse the direction of the detected count.
     tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, 0) # (default mapping)
-
 
     # FEEDBACK INPUT SETUP
     # When the Hall sensor is the only feedback available, one of the feedback channels has
@@ -104,7 +101,6 @@ with ConnectionManager().connect() as my_interface:
         # values will be too small, which can lead to problems when using the ramper,
         # as even an acceleration value of 1 will result in high accelerations.
         # The ppr_inv of 2^16 used in this example shows a better balance.
-
 
     # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
     # The input for the Phi E generator, the velocity meter and the position decoder
@@ -168,10 +164,9 @@ with ConnectionManager().connect() as my_interface:
 
     # End of configuration
 
-
     # FIND AN APPROPRIATE HALL SENSOR OFFSET IF INDICATED
 
-    if FIND_NEW_HALL_OFFSET == True:
+    if FIND_NEW_HALL_OFFSET:
         print()
         print("Finding a suitable Hall sensor Phi E offset...")
         # Reset the ramper position and make sure the ramper's Phi E offset has no offset relative to it
@@ -187,9 +182,9 @@ with ConnectionManager().connect() as my_interface:
         # Enable torque control mode (current open loop)
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
         # Set a fixed flux by ramping the value up
-        targetFlux = 15_000
-        targetStep = 1500
-        for flux in range(targetStep, targetFlux, targetStep):
+        target_flux = 15_000
+        target_step = 1500
+        for flux in range(target_step, target_flux, target_step):
             tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, flux)
             time.sleep(0.2)
         time.sleep(1)
@@ -213,7 +208,7 @@ with ConnectionManager().connect() as my_interface:
             # The extrapolator block needs to have a minimum update frequency on its input
             # to start extrapolating, therefore we set a velocity of 60,000 here.
             # Using lower velocity values might lead to an incorrect offset estimation.
-        while tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED) == 0:
+        while not tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED):
             time.sleep(0.2)
 
         # Log the required data
@@ -230,19 +225,19 @@ with ConnectionManager().connect() as my_interface:
 
         # Process the logged data; this implies getting the average difference
         # between the ramper's Phi E and the Hall sensor's Phi E
-        ramperPhiE = dl.log.data["PHI_E.PHI_E"].samples
-        hallPhiE = dl.log.data["PHI_E.PHI_E_FOC"].samples
-        phiEDiff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramperPhiE, hallPhiE)]
-        phiEOffset = int(statistics.mean(phiEDiff))
+        ramper_phi_e = dl.log.data["PHI_E.PHI_E"].samples
+        hall_phi_e = dl.log.data["PHI_E.PHI_E_FOC"].samples
+        phi_e_diff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
+        phi_e_offset = int(statistics.mean(phi_e_diff))
 
         # Apply the estimated offset
-        print(f"Estimated offset: {phiEOffset}")
-        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, phiEOffset)
+        print(f"Estimated offset: {phi_e_offset}")
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, phi_e_offset)
 
         # Uncomment to show the plots, useful for debugging
-#        plt.plot(hallPhiE, label='Hall Phi E')
-#        plt.plot(ramperPhiE, label='Ramper Phi E')
-#        plt.plot(phiEDiff, label='Phi E Offset')
+#        plt.plot(hall_phi_e, label='Hall Phi E')
+#        plt.plot(ramper_phi_e, label='Ramper Phi E')
+#        plt.plot(phi_e_diff, label='Phi E Offset')
 #        plt.legend()
 #        plt.show()
     else:
@@ -250,7 +245,6 @@ with ConnectionManager().connect() as my_interface:
         print(f"Using a preset Hall Phi E offset of {PRESET_HALL_OFFSET:,}...")
     
     time.sleep(1)
-
 
     # ALIGN THE MOTOR AND THE CONTROLLER'S PHI E
     # This is needed ro reliably start moving the motor later
@@ -268,7 +262,6 @@ with ConnectionManager().connect() as my_interface:
     time.sleep(1)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
 
-
     # PERFORM THE TEST DRIVE
     # When turning the motor in torque mode with a set torque, 
     # the motor will simply spin as fast as possible;
@@ -280,9 +273,9 @@ with ConnectionManager().connect() as my_interface:
     # Enable torque control mode (current open loop)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.DISABLE)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
-    targetTorque = 10_000
-    targetStep = 1000
-    for torque in range(targetStep, targetTorque, targetStep):
+    target_torque = 10_000
+    target_step = 1000
+    for torque in range(target_step, target_torque, target_step):
         tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, torque)
         time.sleep(0.1)
     for i in range(3):

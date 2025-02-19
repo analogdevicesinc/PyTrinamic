@@ -47,7 +47,6 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
-
     # IO MATRIX SETUP
     # Depending on which pins are used for the ABN encoder(s), the IO matrix has to be set.
 
@@ -61,7 +60,6 @@ with ConnectionManager().connect() as my_interface:
     #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
     #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
     #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
-
 
     # ABN ENCODER SETUP
 
@@ -78,7 +76,6 @@ with ConnectionManager().connect() as my_interface:
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.INV_DIR, 0)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.COMBINED_N.choice.ALL)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.CLN.choice.OFF)
-
 
     # FEEDBACK INPUT SETUP
     # Depending on the used feedback inputs, channel A and B of the feedback engine have to be set.
@@ -114,7 +111,6 @@ with ConnectionManager().connect() as my_interface:
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 4096)
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_COUNT)
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 256)
-
 
     # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
     # The input for the Phi E generator, the velocity meter and the position decoder
@@ -174,7 +170,6 @@ with ConnectionManager().connect() as my_interface:
 
     # End of configuration
 
-
     # INITIALIZE THE ABN ENCODER
     # Initialization means to align the Phi E that comes from the encoder with
     # the motor's Phi E; this is needed for the FOC to work in closed loop
@@ -213,7 +208,6 @@ with ConnectionManager().connect() as my_interface:
 
     print("Encoder initialized")
     time.sleep(1)
-    
 
     # PERFORM THE TEST DRIVE
     # When turning the motor in torque mode with a set torque, 
