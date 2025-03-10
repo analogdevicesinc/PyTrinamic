@@ -17,20 +17,30 @@ these should also be changed according to the used motor.
 """
 
 import time
-import statistics
 
 try:
     import matplotlib.pyplot as plt
 except ImportError:
     plt = None
 
+import pytrinamic
 from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 
 FIND_NEW_HALL_OFFSET = True
-SHOW_HALL_OFFSET_PLOTS = False
+SHOW_HALL_OFFSET_PLOTS = True
 PRESET_HALL_OFFSET = 0
+PERFORM_TEST_DRIVE = True
+
+HALL_MAPPING_VALUE = 1 # 0-5 : HALL.HALL_CONFIG.HALL_MAP
+
+# import logging
+# logging.basicConfig(level=logging.DEBUG)
+
+if not PERFORM_TEST_DRIVE and not FIND_NEW_HALL_OFFSET:
+    print("Invalid configuration")
+    exit(1)
 
 if SHOW_HALL_OFFSET_PLOTS and not plt:
     print("Script is set to show plots but Matplotlib library was not found.")
@@ -80,7 +90,7 @@ with ConnectionManager().connect() as my_interface:
     # For digital Hall sensors, only the mapping of the UVW inputs can be set,
     # the mapping can be changed to correct for signals connected in the
     # wrong order or to reverse the direction of the detected count.
-    tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, 0) # (default mapping)
+    tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
 
     # FEEDBACK INPUT SETUP
     # When the Hall sensor is the only feedback available, one of the feedback channels has
@@ -189,74 +199,120 @@ with ConnectionManager().connect() as my_interface:
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
 
-        # Enable torque control mode (current open loop)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
-        # Set a fixed flux by ramping the value up
-        target_flux = 15_000
-        target_step = 1500
-        for flux in range(target_step, target_flux, target_step):
-            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, flux)
+        offsets = []
+        directions_valid = []
+        for invert_direction in [False, True]:
+            print(f"Starting test run: {'Backwards' if invert_direction else 'Forwards'} direction")
+
+            # Enable torque control mode (current open loop)
+            tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
+            # Set a fixed flux by ramping the value up
+            target_flux = 15_000
+            target_step = 1500
+            for flux in range(target_step, target_flux, target_step):
+                tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, flux)
+                time.sleep(0.2)
+            time.sleep(1)
+
+            # At this point the motor will be in a known position, electrically speaking
+            # at least; from here, an offset can be found by extracting the difference
+            # from the Hall sensor's Phi E and the ramper's Phi E while the motor turns
+
+            # Configure the datalogger
+            dl = tmc6460_eval.datalogger
+            dl.config.samples_per_channel = 256
+            try:
+                dl.config.set_sample_rate(rate_hz=1000)
+            except pytrinamic.datalogger.DataLoggerConfigError:
+                pass
+            dl.config.log_data = [
+                TMC6460.REGMAP.RAMPER.PHI_E.PHI_E,
+                TMC6460.REGMAP.FEEDBACK.PHI_E.PHI_E_FOC,
+                TMC6460.REGMAP.HALL.DIG_INFO.COUNT,
+            ]
+
+            # Start turning the motor and wait a bit until the velocity is reached
+            print("Turning the motor...")
+            tmc6460_eval.write(TMC6460.REGMAP.RAMPER.A_MAX.A_MAX, 250)
+            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 60_000 * (-1 if not invert_direction else 1))
+                # The extrapolator block needs to have a minimum update frequency on its input
+                # to start extrapolating, therefore we set a velocity of 60,000 here.
+                # Using lower velocity values might lead to an incorrect offset estimation.
+            while not tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED):
+                time.sleep(0.2)
+    
             time.sleep(0.2)
-        time.sleep(1)
+    
+            # Log the required data
+            print("Retrieving the needed data...")
+            dl.start_logging()
+            dl.wait_till_done()
 
-        # At this point the motor will be in a known position, electrically speaking
-        # at least; from here, an offset can be found by extracting the difference
-        # from the Hall sensor's Phi E and the ramper's Phi E while the motor turns
+            # Stop the motor and turn down the set flux
+            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 0)
+            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, 0)
+    
+            # Retrieve the logged data
+            dl.download_log()
+    
+            # Process the logged data; this implies getting the average difference
+            # between the ramper's Phi E and the Hall sensor's Phi E
+            ramper_phi_e = dl.log.data["PHI_E.PHI_E"].samples
+            hall_phi_e = dl.log.data["PHI_E.PHI_E_FOC"].samples
+            hall_count = dl.log.data["DIG_INFO.COUNT"].samples
+            print("Ramper")
+            for i in range(len(ramper_phi_e)):
+                print(f"{i:3}: 0x{ramper_phi_e[i]:04X} 0x{hall_phi_e[i]:04X} {hall_count[i]}")
 
-        # Configure the datalogger
-        dl = tmc6460_eval.datalogger
-        dl.config.samples_per_channel = 256
-        dl.config.log_data = [
-            TMC6460.REGMAP.RAMPER.PHI_E.PHI_E,
-            TMC6460.REGMAP.FEEDBACK.PHI_E.PHI_E_FOC,
-        ]
+            phi_e_diff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
+            # & 0xFFFF is used here to effectively add 2^16 to difference values which
+            # have a negative sign, since the offset value must always be positive
+            phi_e_offset = sum(phi_e_diff) // len(phi_e_diff)
+            offsets.append(phi_e_offset)
+            phi_e_deviation = [(((val - phi_e_offset) & 0xFFFF) ^ 0x8000) - 0x8000 for val in phi_e_diff]
+            phi_e_deviation_min = min(phi_e_deviation)
+            phi_e_deviation_max = max(phi_e_deviation)
+            print(f"Deviation range: [{phi_e_deviation_min} ; {phi_e_deviation_max}]")
+            hall_direction_is_correct = (phi_e_deviation_max - phi_e_deviation_min) <= 32768
+            directions_valid.append(hall_direction_is_correct)
+            if hall_direction_is_correct:
+                print("Hall direction is correct!")
+            else:
+                print("Hall direction is wrong!")
+    
+            # Apply the estimated offset
+            print(f"Estimated offset: {phi_e_offset}")
+    
+            # Show plots if indicated, useful for debugging
+            if SHOW_HALL_OFFSET_PLOTS:
+                plt.figure()
+                plt.plot(hall_phi_e, label='Hall Phi E')
+                plt.plot(ramper_phi_e, label='Ramper Phi E')
+                plt.plot(phi_e_diff, label='Phi E Offset')
+                plt.plot([x*65536/6 for x in hall_count], label='Hall count*10000')
+                plt.title(f"Hall mapping: {HALL_MAPPING_VALUE}, Mean Offset: {phi_e_offset}, Direction {'matches' if hall_direction_is_correct else 'doesnt match'}")
+                plt.legend()
 
-        # Start turning the motor and wait a bit until the velocity is reached
-        print("Turning the motor...")
-        tmc6460_eval.write(TMC6460.REGMAP.RAMPER.A_MAX.A_MAX, 250)
-        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 60_000)
-            # The extrapolator block needs to have a minimum update frequency on its input
-            # to start extrapolating, therefore we set a velocity of 60,000 here.
-            # Using lower velocity values might lead to an incorrect offset estimation.
-        while not tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED):
-            time.sleep(0.2)
+        print("Offsets:", offsets)
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, (sum(offsets) // len(offsets)) & 0xFFFF)
 
-        # Log the required data
-        print("Retrieving the needed data...")
-        dl.start_logging()
-        dl.wait_till_done()
-
-        # Stop the motor and turn down the set flux
-        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 0)
-        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, 0)
-
-        # Retrieve the logged data
-        dl.download_log()
-
-        # Process the logged data; this implies getting the average difference
-        # between the ramper's Phi E and the Hall sensor's Phi E
-        ramper_phi_e = dl.log.data["PHI_E.PHI_E"].samples
-        hall_phi_e = dl.log.data["PHI_E.PHI_E_FOC"].samples
-        phi_e_diff = [ramper - hall for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
-        # & 0xFFFF is used here to effectively add 2^16 to difference values which
-        # have a negative sign, since the offset value must always be positive
-        phi_e_offset = int(statistics.mean([val & 0xFFFF for val in phi_e_diff]))
-
-        # Apply the estimated offset
-        print(f"Estimated offset: {phi_e_offset}")
-        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, phi_e_offset)
-
-        # Show plots if indicated, useful for debugging
+        # Show the plots after the two test runs
         if SHOW_HALL_OFFSET_PLOTS:
-            plt.plot(hall_phi_e, label='Hall Phi E')
-            plt.plot(ramper_phi_e, label='Ramper Phi E')
-            plt.plot(phi_e_diff, label='Phi E Offset')
-            plt.legend()
+            if not PERFORM_TEST_DRIVE:
+                # Close the port early
+                my_interface.close()
             plt.show()
     else:
         print()
         print(f"Using a preset Hall Phi E offset of {PRESET_HALL_OFFSET:,}...")
-    
+
+    if not PERFORM_TEST_DRIVE:
+        exit(0)
+
+    if not all(directions_valid):
+        print("Hall direction detected to be incorrect. Test drive is skipped")
+        exit(1)
+
     time.sleep(1)
 
     # ALIGN THE MOTOR AND THE CONTROLLER'S PHI E
@@ -288,12 +344,26 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
     target_torque = 10_000
     target_step = 1000
+    print("Turning forwards...")
     for torque in range(target_step, target_torque, target_step):
         tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, torque)
         time.sleep(0.1)
     for i in range(3):
         print(f"{3-i} s remaining", flush=True)
         time.sleep(1)
-    print("\rStoping motor...")
+
+    print("\rStopping motor...")
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
+    time.sleep(1)
+
+    print("Turning backwards...")
+    for torque in range(target_step, target_torque, target_step):
+        tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, -torque)
+        time.sleep(0.1)
+    for i in range(3):
+        print(f"{3-i} s remaining", flush=True)
+        time.sleep(1)
+
+    print("\rStopping motor...")
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_OFF)
