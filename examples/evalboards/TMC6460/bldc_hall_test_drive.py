@@ -33,6 +33,7 @@ SHOW_HALL_OFFSET_PLOTS = True
 PRESET_HALL_OFFSET = 0
 PERFORM_TEST_DRIVE = True
 
+HALL_IO_INVERSION = False
 HALL_MAPPING_VALUE = 1 # 0-5 : HALL.HALL_CONFIG.HALL_MAP
 
 # import logging
@@ -91,6 +92,11 @@ with ConnectionManager().connect() as my_interface:
     # the mapping can be changed to correct for signals connected in the
     # wrong order or to reverse the direction of the detected count.
     tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
+
+    # Set the IO inversion of the hall inputs
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_CONFIG.INV_PIN_HALL_U, HALL_IO_INVERSION)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_CONFIG.INV_PIN_HALL_V, HALL_IO_INVERSION)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_CONFIG.INV_PIN_HALL_W, HALL_IO_INVERSION)
 
     # FEEDBACK INPUT SETUP
     # When the Hall sensor is the only feedback available, one of the feedback channels has
