@@ -308,16 +308,16 @@ with ConnectionManager().connect() as my_interface:
                 # Close the port early
                 my_interface.close()
             plt.show()
+
+        if not all(directions_valid):
+            print("Hall direction detected to be incorrect. Test drive is skipped")
+            exit(1)
     else:
         print()
         print(f"Using a preset Hall Phi E offset of {PRESET_HALL_OFFSET:,}...")
 
     if not PERFORM_TEST_DRIVE:
         exit(0)
-
-    if not all(directions_valid):
-        print("Hall direction detected to be incorrect. Test drive is skipped")
-        exit(1)
 
     time.sleep(1)
 
