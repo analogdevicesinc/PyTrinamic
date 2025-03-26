@@ -138,6 +138,10 @@ with ConnectionManager().connect() as my_interface:
     # the output of the LUT and creates extrapolated values from it. This would
     # generally be used for very low line count encoders or Hall sensors.
 
+    # Make sure the LUT is disabled
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.LUT.LOOKUP_EN_A, 0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.LUT.LOOKUP_EN_A, 0)
+
     # Phi E generator
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_SRC.choice.EXT_A)
         # Phi E generator to use the extrapolator channel A,
