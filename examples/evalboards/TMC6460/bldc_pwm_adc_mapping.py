@@ -109,13 +109,13 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 0)
     tmc6460_eval.write(TMC6460.REGMAP.EXT_CTRL.VOLTAGE.UD, 0)
 
-    # plot phase U
-    fig, ax = plt.subplots()
-    ax.plot(times, l_adc_u, 'r-', label='ADC_I_U')
-    ax.plot(times, l_adc_v, 'b-', label='ADC_I_V')
-    ax.plot(times, l_adc_w, 'k-', label='ADC_I_W')
-    ax.plot(times, l_pwm_u, 'r--', label='PWM_U')
-    ax.plot(times, l_pwm_v, 'b--', label='PWM_V')
-    ax.plot(times, l_pwm_w, 'k--', label='PWM_W')
-    ax.legend(loc='best')
-    plt.show()
+# plot phase U
+fig, ax = plt.subplots()
+ax.plot(times, l_adc_u, 'r-', label='ADC_I_U')
+ax.plot(times, l_adc_v, 'b-', label='ADC_I_V')
+ax.plot(times, l_adc_w, 'k-', label='ADC_I_W')
+ax.plot(times, l_pwm_u, 'r--', label='PWM_U')
+ax.plot(times, l_pwm_v, 'b--', label='PWM_V')
+ax.plot(times, l_pwm_w, 'k--', label='PWM_W')
+ax.legend(loc='best')
+plt.show()
