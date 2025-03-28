@@ -35,7 +35,10 @@ PRESET_HALL_OFFSET = 0
 PERFORM_TEST_DRIVE = True
 
 HALL_IO_INVERSION = False
-HALL_MAPPING_VALUE = 1 # 0-5 : HALL.HALL_CONFIG.HALL_MAP
+# 0-5 : HALL.HALL_CONFIG.HALL_MAP
+# For a correctly wired hall sensor, the correct mapping value is 3
+# If the wiring is wrong, it can be compensated using this setting.
+HALL_MAPPING_VALUE = 3
 
 # # Uncomment these lines to enable logging of all communication
 # import sys
@@ -62,12 +65,12 @@ with ConnectionManager().connect() as my_interface:
     print("Configuring the TMC6460...")
 
     # ADC AND CSA SETUP
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1) # (default: x1)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1) # (default: x1 gain)
 
     # GATE DRIVER SETUP
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF) # external is more precise (default: INT_IREF)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US) # the (default: _200_V_uS) is too slow
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice._50_mOhm) # the (default: _50_mOhm) allows a wider current range
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_50_MOHM) # (default: 50 mOhm) allows the widest current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
 
     # PWM SETUP
@@ -85,20 +88,20 @@ with ConnectionManager().connect() as my_interface:
 
     # Using pins HALL_U, HALL_V, HALL_W (17, 18, 19, resp.):
     # This is strictly not needed if IC has been reset, as these are the default values.
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.MAIN_FUNC) # (default: MAIN_FUNC)
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.MAIN_FUNC) # (default: MAIN_FUNC)
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.MAIN_FUNC) # (default: MAIN_FUNC)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.HALL_U)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.HALL_V)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.HALL_W)
 
     # Example when connecting the Hall sensor to pins ENC_A, ENC_B, ENC_N (14, 15, 16, resp.):
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCA.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCB.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCN.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_A.choice.HALL_U)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_B.choice.HALL_V)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_N.choice.HALL_W)
 
     # HALL SENSOR SETUP
     # For digital Hall sensors, only the mapping of the UVW inputs can be set,
     # the mapping can be changed to correct for signals connected in the
     # wrong order or to reverse the direction of the detected count.
-    tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
+    tmc6460_eval.write(TMC6460.REGMAP.HALL.CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
 
     # Set the IO inversion of the hall inputs
     tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_CONFIG.INV_PIN_HALL_U, HALL_IO_INVERSION)
@@ -115,25 +118,25 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.HALL)
         # HALL option makes use of value in the field 'HALL.DIG_INFO.COUNT' as
         # feedback source, this option should be used for Phi E generation
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 2_796_203)
-        # ppr_inv = 2^24 / 6, this is valid when using Hall for Phi E generation
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, 2_796_203)
+        # cpr_inv = 2^24 / 6, this is valid when using Hall for Phi E generation
     # Channel B will be used for velocity and position feedback
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.HALL_COUNT)
         # HALL_COUNT option makes use of an internal 'HALL_FREE' value (not available as
         # a register), this option should be used for velocity and position feedback
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 65_536)
-        # ppr_inv = some power of 2 >= 256, this is valid when using the *_COUNT source options.
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 65_536)
+        # cpr_inv = some power of 2 >= 256, this is valid when using the *_COUNT source options.
         # To understand the logic behind this, consider that 'HALL_FREE' counts the encoder's
         # pulses without resetting the count on every revolution (as 'HALL.DIG_INFO.COUNT' does);
         # Then cosider what the 16-bit conversion block does: it multiplies the output of the
-        # chosen source by ppr_inv and right shifts the result by 8 (effectively dividing by 256).
-        # Thus, if we want to keep the HALL_FREE count transparent, we need a ppr_inv of 256.
+        # chosen source by cpr_inv and right shifts the result by 8 (effectively dividing by 256).
+        # Thus, if we want to keep the HALL_FREE count transparent, we need a cpr_inv of 256.
         # Using 256 has the advantage of reflecting the 'truest' resolution of the
         # encoder in the velocity and position values.
         # If 256 is used for a Hall sensor, however, the resulting measured velocity
         # values will be too small, which can lead to problems when using the ramper,
         # as even an acceleration value of 1 will result in high accelerations.
-        # The ppr_inv of 2^16 used in this example shows a better balance.
+        # The cpr_inv of 2^16 used in this example shows a better balance.
 
     # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
     # The input for the Phi E generator, the velocity meter and the position decoder
