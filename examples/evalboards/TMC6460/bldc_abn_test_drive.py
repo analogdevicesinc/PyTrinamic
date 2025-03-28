@@ -7,14 +7,13 @@
 This script configures the TMC6460 to run a test drive in torque mode (closed loop).
 An ABN encoder is initialized and used to generate Phi E feedback.
 
-This example assumes the use of a QBL4208-61 BLDC motor, which has
-4 pole pairs and a single ABN encoder of 1024 lines (CPR).
-The encoder is assumed to be connected to the ABN connector of the eval.
-Torque and flux PI coefficients are also set in the script,
+This example assumes the use of the TMC6460-EVAL board and an ABN encoder
+connected to the ENC_A, ENC_B, ENC_N pins.
+Default torque and flux PI coefficients are also set in the script,
 these should also be changed according to the used motor.
 
-Some commented out examples to configure the use
-of a second ABN encoder are also included.
+Some commented out examples to configure the use of the second encoder interface
+are also included.
 """
 
 import time
@@ -28,7 +27,23 @@ from pytrinamic.evalboards import TMC6460_eval
 # import sys
 # logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
 
+### Parameters #################################################################
+N_POLE_PAIRS = 4
 
+# ABN sensor pulses-per-rotation (PPR).
+# Note that the TMC6460 uses counts-per-rotation (CPR = PPR*4) internally.
+ABN_PPR = 4096
+
+INITIALIZATION_CURRENT = 5000 # Used during initial alignment
+TARGET_CURRENT         = 2000 # Used during test drive
+
+# These are default PI values that are very conservative
+PI_CURRENT_P      = 200
+PI_CURRENT_P_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
+PI_CURRENT_I      = 250
+PI_CURRENT_I_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
+
+################################################################################
 with ConnectionManager().connect() as my_interface:
     tmc6460_eval = TMC6460_eval(my_interface)
 
@@ -51,7 +66,7 @@ with ConnectionManager().connect() as my_interface:
 
     # MOTOR SETUP
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, N_POLE_PAIRS)
 
     # IO MATRIX SETUP
     # Depending on which pins are used for the ABN encoder(s), the IO matrix has to be set.
@@ -71,14 +86,14 @@ with ConnectionManager().connect() as my_interface:
 
     # The 'ABN' register block should be used when connecting
     # an encoder to the ABN main pins, i.e., ENC_A, ENC_B, ENC_N.
-    tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.PPR, 4095) # should be the encoder's PPR minus one
+    tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.PPR, (ABN_PPR*4) - 1) # should be the encoder's PPR minus one
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.INV_DIR, 0) # use if encoder's direction is inverted
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.COMBINED_N.choice.ALL) # allows more precise N pulse detection
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.CLN.choice.OFF)
 
     # The 'ABN2' register block should be used when connecting
     # an encoder to pins HALL_U, HALL_V, HALL_W, however.
-    #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.PPR, 4095)
+    #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.PPR, (ABN_PPR*4) - 1)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.INV_DIR, 0)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.COMBINED_N.choice.ALL)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.CLN.choice.OFF)
@@ -93,7 +108,7 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
         # ABN_1 option makes use of value in register 'ABN.COUNT' as
         # feedback source, this option should be used for Phi E generation
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 4096)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 2**24 // (ABN_PPR*4))
         # ppr_inv = 2^24 / encoder's PPR, this is valid when using ABN for Phi E generation
     # Channel B will be used for velocity and position feedback
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_1_COUNT)
@@ -114,7 +129,7 @@ with ConnectionManager().connect() as my_interface:
     # Example when using two separate ABN encoders e.g. first one in channel A for
     # Phi E generation, second one after a gearbox in channel B for velocity and position
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 4096)
+    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, (ABN_PPR*4) - 1)
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_COUNT)
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 256)
 
@@ -133,7 +148,7 @@ with ConnectionManager().connect() as my_interface:
         # Phi E generator to use the LUT channel A, as mentioned before the LUT
         # itself is not enabled, so this effectively uses feedback channel A,
         # which was previously configured with the source of ABN_1.
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_MUL_FACTOR, 4)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_MUL_FACTOR, N_POLE_PAIRS)
         # mul_factor = phi encoder to phi e ratio,
         # for ABN encoders this is equal to the pole pair number
 
@@ -167,12 +182,12 @@ with ConnectionManager().connect() as my_interface:
     # The values provided here are specific to the motor I'm using
 
     # Torque and flux PI
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_P, 1) # 0=NO_SHIFT, 1=RSHIFT_8
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_I, 1) # 0=NO_SHIFT, 1=RSHIFT_8
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_I, 250)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_P, 200)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_I, 250)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_P, 200)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_P, PI_CURRENT_P_NORM)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_I, PI_CURRENT_I_NORM)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_P, PI_CURRENT_P)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_I, PI_CURRENT_I)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_P, PI_CURRENT_P)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_I, PI_CURRENT_I)
 
     # End of configuration
 
@@ -191,9 +206,10 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
 
-    # Enable torque control mode (current open loop) and set a fixed flux
+    # Enable torque control mode (current open loop) and set a fixed flux without any torque
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET, 0)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, 5000)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, INITIALIZATION_CURRENT)
 
     # Wait for motor to settle
     time.sleep(1)
@@ -204,6 +220,7 @@ with ConnectionManager().connect() as my_interface:
 
     # Clear the ABN count, this ensures the encoder and the motor's Phi E are in sync
     tmc6460_eval.write(TMC6460.REGMAP.ABN.COUNT.COUNT, 0)
+    #tmc6460_eval.write(TMC6460.REGMAP.ABN2.COUNT.COUNT, 0)
 
     # Clear the controller's actual position too;
     # this is strictly not necessary at this point but nice to also have in sync
@@ -224,10 +241,11 @@ with ConnectionManager().connect() as my_interface:
     print()
     print("Turning the motor in torque mode (current closed loop)...")
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 1000)
-    for i in range(8):
-        print(f"{8-i} s remaining", flush=True)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, TARGET_CURRENT)
+    for i in reversed(range(5)):
+        print(f"{i+1} s remaining", flush=True)
         time.sleep(1)
-    print("\rStoping motor...")
+
+    print("Stopping motor...")
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_OFF)
