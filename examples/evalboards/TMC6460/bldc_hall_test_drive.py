@@ -9,14 +9,11 @@ A Hall sensor is used to generate Phi E feedback; by default, a Hall sensor Phi 
 offset will be estimated for the connected motor; once an offset is found, the
 script can be modified to make use of such offset and skip the estimation step.
 
-This example assumes the use of a QBL4208-61 BLDC motor,
-which has 4 pole pairs and a Hall sensor.
 The Hall sensor is assumed to be connected to the Hall connector of the eval.
 Torque and flux PI coefficients are also set in the script,
 these should also be changed according to the used motor.
 """
 
-import logging
 import time
 
 try:
@@ -29,18 +26,8 @@ from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 
-FIND_NEW_HALL_OFFSET = True
-SHOW_HALL_OFFSET_PLOTS = True
-PRESET_HALL_OFFSET = 0
-PERFORM_TEST_DRIVE = True
-
-HALL_IO_INVERSION = False
-# 0-5 : HALL.HALL_CONFIG.HALL_MAP
-# For a correctly wired hall sensor, the correct mapping value is 3
-# If the wiring is wrong, it can be compensated using this setting.
-HALL_MAPPING_VALUE = 3
-
 # # Uncomment these lines to enable logging of all communication
+# import logging
 # import sys
 # logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
 # # matplotlib and its dependencies can be noisy at the DEBUG level
@@ -48,6 +35,35 @@ HALL_MAPPING_VALUE = 3
 # logging.getLogger("matplotlib").setLevel(logging.WARN)
 # logging.getLogger("PIL").setLevel(logging.WARN)
 
+### Parameters #################################################################
+
+FIND_NEW_HALL_OFFSET = True
+SHOW_HALL_OFFSET_PLOTS = True
+PRESET_HALL_OFFSET = 0
+PERFORM_TEST_DRIVE = False
+
+HALL_IO_INVERSION = False
+# 0-5 : HALL.HALL_CONFIG.HALL_MAP
+# For a correctly wired hall sensor, the correct mapping value is 3
+# If the wiring is wrong, it can be compensated using this setting.
+HALL_MAPPING_VALUE = 3
+
+N_POLE_PAIRS = 4
+
+# Used during hall offset identification
+OPENLOOP_VELOCITY = 100_000 # Should be at least 50000 so extrapolation happens
+OPENLOOP_CURRENT  = 10000
+
+# Used during hall test drive
+TARGET_CURRENT    = 10000
+
+# These are default PI values that are very conservative
+PI_CURRENT_P      = 200
+PI_CURRENT_P_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
+PI_CURRENT_I      = 250
+PI_CURRENT_I_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
+
+################################################################################
 
 if not PERFORM_TEST_DRIVE and not FIND_NEW_HALL_OFFSET:
     print("Invalid configuration")
@@ -80,7 +96,7 @@ with ConnectionManager().connect() as my_interface:
 
     # MOTOR SETUP
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTOR_TYPE.choice.BLDC)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, N_POLE_PAIRS)
 
     # IO MATRIX SETUP
     # Depending on which pins are used for the Hall sensor, the IO matrix has to be set.
@@ -195,12 +211,12 @@ with ConnectionManager().connect() as my_interface:
     # The values provided here are specific to the motor I'm using
 
     # Torque and flux PI
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_P, 1) # 0=NO_SHIFT, 1=RSHIFT_8
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_I, 1) # 0=NO_SHIFT, 1=RSHIFT_8
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_I, 250)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_P, 200)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_I, 250)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_P, 200)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_P, PI_CURRENT_P_NORM)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_CONFIG.CURRENT_NORM_I, PI_CURRENT_I_NORM)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_P, PI_CURRENT_P)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_FLUX_COEFF.FLUX_I, PI_CURRENT_I)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_P, PI_CURRENT_P)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_COEFF.TORQUE_I, PI_CURRENT_I)
 
     # End of configuration
 
@@ -227,7 +243,7 @@ with ConnectionManager().connect() as my_interface:
             # Enable torque control mode (current open loop)
             tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
             # Set a fixed flux by ramping the value up
-            target_flux = 15_000
+            target_flux = OPENLOOP_CURRENT
             target_step = 1500
             for flux in range(target_step, target_flux, target_step):
                 tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, flux)
@@ -240,9 +256,9 @@ with ConnectionManager().connect() as my_interface:
 
             # Configure the datalogger
             dl = tmc6460_eval.datalogger
-            dl.config.samples_per_channel = 256
+            dl.config.samples_per_channel = 1024
             try:
-                dl.config.set_sample_rate(rate_hz=1000)
+                dl.config.set_sample_rate(rate_hz=5000)
             except pytrinamic.datalogger.DataLoggerConfigError:
                 pass
             dl.config.log_data = [
@@ -254,7 +270,7 @@ with ConnectionManager().connect() as my_interface:
             # Start turning the motor and wait a bit until the velocity is reached
             print("Turning the motor...")
             tmc6460_eval.write(TMC6460.REGMAP.RAMPER.A_MAX.A_MAX, 250)
-            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 60_000 * (-1 if not invert_direction else 1))
+            tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, OPENLOOP_VELOCITY * (-1 if not invert_direction else 1))
                 # The extrapolator block needs to have a minimum update frequency on its input
                 # to start extrapolating, therefore we set a velocity of 60,000 here.
                 # Using lower velocity values might lead to an incorrect offset estimation.
@@ -280,9 +296,6 @@ with ConnectionManager().connect() as my_interface:
             ramper_phi_e = dl.log.data["PHI_E.PHI_E"].samples
             hall_phi_e = dl.log.data["PHI_E.PHI_E_FOC"].samples
             hall_count = dl.log.data["DIG_INFO.COUNT"].samples
-            print("Ramper")
-            for i in range(len(ramper_phi_e)):
-                print(f"{i:3}: 0x{ramper_phi_e[i]:04X} 0x{hall_phi_e[i]:04X} {hall_count[i]}")
 
             phi_e_diff = [(ramper - hall) & 0xFFFF for ramper, hall in zip(ramper_phi_e, hall_phi_e)]
             # & 0xFFFF is used here to effectively add 2^16 to difference values which
@@ -309,7 +322,7 @@ with ConnectionManager().connect() as my_interface:
                 plt.plot(hall_phi_e, label='Hall Phi E')
                 plt.plot(ramper_phi_e, label='Ramper Phi E')
                 plt.plot(phi_e_diff, label='Phi E Offset')
-                plt.plot([x*65536/6 for x in hall_count], label='Hall count*10000')
+                plt.plot([x*65536/6 for x in hall_count], label='Hall count (scaled up)')
                 plt.title(f"Hall mapping: {HALL_MAPPING_VALUE}, Mean Offset: {phi_e_offset}, Direction {'matches' if hall_direction_is_correct else 'doesnt match'}")
                 plt.legend()
 
@@ -362,7 +375,7 @@ with ConnectionManager().connect() as my_interface:
     # Enable torque control mode (current open loop)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.DISABLE)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
-    target_torque = 10_000
+    target_torque = TARGET_CURRENT
     target_step = 1000
     print("Turning forwards...")
     for torque in range(target_step, target_torque, target_step):
@@ -385,5 +398,5 @@ with ConnectionManager().connect() as my_interface:
         time.sleep(1)
 
     print("\rStopping motor...")
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, 0)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET, 0)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_OFF)
