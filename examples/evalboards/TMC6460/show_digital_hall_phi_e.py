@@ -41,12 +41,12 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, 4)
 
     # ADC and CSA setup
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1) # (default: x1 gain)
 
     # Gate driver setup
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.INT_IREF)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice._50_mOhm)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_50_MOHM) # (default: 50 mOhm) allows the widest current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
 
     # PWM setup
@@ -57,13 +57,13 @@ with ConnectionManager().connect() as my_interface:
     # Configuration of the feedback system
     # Map hall angle to PHI_CONVERTED_A
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.HALL)
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, (int)(2**24/6))
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, (int)(2**24/6))
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_MUL_FACTOR, 1)  # Always 1 for HALL
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, 0)  # Reset an offset
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_SRC, 0)  # No extrapolator & CH_A used as FOC PHI_E
 
     # Hall configuration. Set Hall map zero according to your wiring
-    tmc6460_eval.write(TMC6460.REGMAP.HALL.HALL_CONFIG.HALL_MAP, 0)    # Hall map 0
+    tmc6460_eval.write(TMC6460.REGMAP.HALL.CONFIG.HALL_MAP, 0)    # Hall map 0
 
     # Set ramper parameters for velocity movement
     # This allows us to generate a ramp signal for the motor that can be used for commutation while
@@ -96,7 +96,7 @@ with ConnectionManager().connect() as my_interface:
     start_time = time.time()
     while (time.time() - start_time) < 5:
         # measure & log
-        l_hall_phi_e.append(tmc6460_eval.read(TMC6460.REGMAP.FEEDBACK.CONVERTED_DATA.PHI_CONVERTED_A))
+        l_hall_phi_e.append(tmc6460_eval.read(TMC6460.REGMAP.FEEDBACK.PHI_CONVERTED.PHI_CONVERTED_A))
         l_ramp_phi_e.append(tmc6460_eval.read(TMC6460.REGMAP.RAMPER.PHI_E))
         times.append(time.time() - start_time)
         time.sleep(0.01)

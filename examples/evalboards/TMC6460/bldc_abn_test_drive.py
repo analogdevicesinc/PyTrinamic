@@ -51,12 +51,12 @@ with ConnectionManager().connect() as my_interface:
     print("Configuring the TMC6460...")
 
     # ADC AND CSA SETUP
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.x1) # (default: x1)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1) # (default: x1 gain)
 
     # GATE DRIVER SETUP
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF) # external is more precise (default: INT_IREF)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US) # the (default: _200_V_uS) is too slow
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice._50_mOhm) # the (default: _50_mOhm) allows a wider current range
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_50_MOHM) # (default: 50 mOhm) allows the widest current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
 
     # PWM SETUP
@@ -73,27 +73,27 @@ with ConnectionManager().connect() as my_interface:
 
     # Using pins ENC_A, ENC_B, ENC_N (14, 15, 16, resp.):
     # This is strictly not needed if IC has been reset, as these are the default values.
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCA.choice.MAIN_FUNC) # (default: MAIN_FUNC)
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCB.choice.MAIN_FUNC) # (default: MAIN_FUNC)
-    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENCN.choice.MAIN_FUNC) # (default: MAIN_FUNC)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_A.choice.ENC_A)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_B.choice.ENC_B)
+    tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_ENC_N.choice.ENC_N)
 
     # Example when connecting an ABN encoder to pins HALL_U, HALL_V, HALL_W (17, 18, 19, resp.):
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
-    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.ALTR_FUNC_2) # (default: MAIN_FUNC)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_U.choice.ENC2_A)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_V.choice.ENC2_B)
+    #tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_MATRIX.PIN_HALL_W.choice.ENC2_N)
 
     # ABN ENCODER SETUP
 
     # The 'ABN' register block should be used when connecting
     # an encoder to the ABN main pins, i.e., ENC_A, ENC_B, ENC_N.
-    tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.PPR, (ABN_PPR*4) - 1) # should be the encoder's PPR minus one
+    tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.CPR, (ABN_PPR*4) - 1) # should be the encoder's PPR minus one
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.INV_DIR, 0) # use if encoder's direction is inverted
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.COMBINED_N.choice.ALL) # allows more precise N pulse detection
     tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.CLN.choice.OFF)
 
     # The 'ABN2' register block should be used when connecting
     # an encoder to pins HALL_U, HALL_V, HALL_W, however.
-    #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.PPR, (ABN_PPR*4) - 1)
+    #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.CPR, (ABN_PPR*4) - 1)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.INV_DIR, 0)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.COMBINED_N.choice.ALL)
     #tmc6460_eval.write(TMC6460.REGMAP.ABN2.CONFIG.CLN.choice.OFF)
@@ -103,22 +103,24 @@ with ConnectionManager().connect() as my_interface:
     # This only sets which feedback input to use for each of the channels; the output of the channels
     # will be routed to the Phi E generator, velocity meter and/or position decoder at a later step.
 
-    # When using a single ABN encoder:
+    ### When using a single ABN encoder:
     # Channel A will be used for Phi E feedback
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
+    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_2)
         # ABN_1 option makes use of value in register 'ABN.COUNT' as
         # feedback source, this option should be used for Phi E generation
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, 2**24 // (ABN_PPR*4))
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, 2**24 // (ABN_PPR*4))
         # ppr_inv = 2^24 / encoder's PPR, this is valid when using ABN for Phi E generation
     # Channel B will be used for velocity and position feedback
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_1_COUNT)
-        # ABN_1_COUNT option makes use of an internal 'ABN_FREE' value (not available as
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_1_FREE)
+    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_FREE)
+        # ABN_1_FREE option makes use of an internal 'ABN_FREE' value (not available as
         # a register), this option should be used for velocity and position feedback
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 256)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 256)
         # ppr_inv = some power of 2 >= 256, this is valid when using the *_COUNT source options.
         # To understand the logic behind this, consider that 'ABN_FREE' counts the encoder's
         # pulses without resetting the count on every revolution (as 'ABN.COUNT' does);
-        # Then cosider what the 16-bit conversion block does: it multiplies the output of the
+        # Then consider what the 16-bit conversion block does: it multiplies the output of the
         # chosen source by ppr_inv and right shifts the result by 8 (effectively dividing by 256).
         # Thus, if we want to keep the ABN_FREE count transparent, we need a ppr_inv of 256.
         # Using 256 has the advantage of reflecting the 'truest' resolution of the
@@ -126,12 +128,13 @@ with ConnectionManager().connect() as my_interface:
         # Using bigger powers of 2 can be useful when the resulting velocity (or position)
         # values are too small, which could lead to problems with the ramper.
 
+    ### When using two ABN encoders:
     # Example when using two separate ABN encoders e.g. first one in channel A for
     # Phi E generation, second one after a gearbox in channel B for velocity and position
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.PPR_INV_A, (ABN_PPR*4) - 1)
+    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, (ABN_PPR*4) - 1)
     #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_COUNT)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.PPR_INV_B, 256)
+    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 256)
 
     # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
     # The input for the Phi E generator, the velocity meter and the position decoder
@@ -174,7 +177,7 @@ with ConnectionManager().connect() as my_interface:
 
     # Position decoder
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VEL_SRC.choice.LOOKUP_B)
-        # Position decoder to use LUT channel B, thus ABN_1_COUNT
+        # Position decoder to use LUT channel B, thus the ABN_FREE
 
     # PI CONTROLLER SETUP
     # The coefficients for the PI controller will vary from motor to motor and from

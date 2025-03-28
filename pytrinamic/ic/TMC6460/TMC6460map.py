@@ -25,7 +25,7 @@ class TM10Map:
         self.ABN2 = _ABN2(channel, block, width)
         self.HALL = _HALL(channel, block, width)
         self.UART = _UART(channel, block, width)
-        self.PELICAN = _PELICAN(channel, block, width)
+        self.IO_CONTROLLER = _IO_CONTROLLER(channel, block, width)
         self.TM_OTP = _TM_OTP(channel, block, width)
 
 
@@ -131,24 +131,24 @@ class _CHIP(RegisterGroup):
 
     class _INPUTS_RAW(Register):
 
-        class _PIN_ENCA_RAW(Field):
+        class _PIN_ENC_A_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCA_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_A_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCB_RAW(Field):
+        class _PIN_ENC_B_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCB_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_B_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCN_RAW(Field):
+        class _PIN_ENC_N_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCN_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_N_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -173,17 +173,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_REFL_RAW(Field):
+        class _PIN_REF_L_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFL_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_L_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_REFR_RAW(Field):
+        class _PIN_REF_R_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFR_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_R_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -222,10 +222,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_RXD_RAW(Field):
+        class _PIN_UART_RXD_RAW(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_RXD_RAW", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_RXD_RAW", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -299,24 +299,24 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _REFL(Field):
+        class _REF_L(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _REFR(Field):
+        class _REF_R(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _REFH(Field):
+        class _REF_H(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("REFH", parent, access, mask, shift, signed=signed)
+                super().__init__("REF_H", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -350,37 +350,37 @@ class _CHIP(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("INPUTS_RAW", parent, access, address, signed)
-            self.PIN_ENCA_RAW    =  self._PIN_ENCA_RAW(  self,  Access.R,  0x00000001,  0,   signed=False)
-            self.PIN_ENCB_RAW    =  self._PIN_ENCB_RAW(  self,  Access.R,  0x00000002,  1,   signed=False)
-            self.PIN_ENCN_RAW    =  self._PIN_ENCN_RAW(  self,  Access.R,  0x00000004,  2,   signed=False)
-            self.PIN_HALL_U_RAW  =  self._PIN_HALL_U_RAW(self,  Access.R,  0x00000008,  3,   signed=False)
-            self.PIN_HALL_V_RAW  =  self._PIN_HALL_V_RAW(self,  Access.R,  0x00000010,  4,   signed=False)
-            self.PIN_HALL_W_RAW  =  self._PIN_HALL_W_RAW(self,  Access.R,  0x00000020,  5,   signed=False)
-            self.PIN_REFL_RAW    =  self._PIN_REFL_RAW(  self,  Access.R,  0x00000040,  6,   signed=False)
-            self.PIN_REFR_RAW    =  self._PIN_REFR_RAW(  self,  Access.R,  0x00000080,  7,   signed=False)
-            self.PIN_SDI_RAW     =  self._PIN_SDI_RAW(   self,  Access.R,  0x00000100,  8,   signed=False)
-            self.PIN_SDO_RAW     =  self._PIN_SDO_RAW(   self,  Access.R,  0x00000200,  9,   signed=False)
-            self.PIN_SCK_RAW     =  self._PIN_SCK_RAW(   self,  Access.R,  0x00000400,  10,  signed=False)
-            self.PIN_CSN_RAW     =  self._PIN_CSN_RAW(   self,  Access.R,  0x00000800,  11,  signed=False)
-            self.PIN_PWM_IN_RAW  =  self._PIN_PWM_IN_RAW(self,  Access.R,  0x00001000,  12,  signed=False)
-            self.PIN_RXD_RAW     =  self._PIN_RXD_RAW(   self,  Access.R,  0x00002000,  13,  signed=False)
-            self.PIN_DRV_EN      =  self._PIN_DRV_EN(    self,  Access.R,  0x00008000,  15,  signed=False)
-            self.ENC_A           =  self._ENC_A(         self,  Access.R,  0x00010000,  16,  signed=False)
-            self.ENC_B           =  self._ENC_B(         self,  Access.R,  0x00020000,  17,  signed=False)
-            self.ENC_N           =  self._ENC_N(         self,  Access.R,  0x00040000,  18,  signed=False)
-            self.ENC2_A          =  self._ENC2_A(        self,  Access.R,  0x00080000,  19,  signed=False)
-            self.ENC2_B          =  self._ENC2_B(        self,  Access.R,  0x00100000,  20,  signed=False)
-            self.ENC2_N          =  self._ENC2_N(        self,  Access.R,  0x00200000,  21,  signed=False)
-            self.HALL_U          =  self._HALL_U(        self,  Access.R,  0x00400000,  22,  signed=False)
-            self.HALL_V          =  self._HALL_V(        self,  Access.R,  0x00800000,  23,  signed=False)
-            self.HALL_W          =  self._HALL_W(        self,  Access.R,  0x01000000,  24,  signed=False)
-            self.REFL            =  self._REFL(          self,  Access.R,  0x02000000,  25,  signed=False)
-            self.REFR            =  self._REFR(          self,  Access.R,  0x04000000,  26,  signed=False)
-            self.REFH            =  self._REFH(          self,  Access.R,  0x08000000,  27,  signed=False)
-            self.DIRECT_IN0      =  self._DIRECT_IN0(    self,  Access.R,  0x10000000,  28,  signed=False)
-            self.DIRECT_IN1      =  self._DIRECT_IN1(    self,  Access.R,  0x20000000,  29,  signed=False)
-            self.DIR_IN          =  self._DIR_IN(        self,  Access.R,  0x40000000,  30,  signed=False)
-            self.PWM_IN          =  self._PWM_IN(        self,  Access.R,  0x80000000,  31,  signed=False)
+            self.PIN_ENC_A_RAW     =  self._PIN_ENC_A_RAW(   self,  Access.R,  0x00000001,  0,   signed=False)
+            self.PIN_ENC_B_RAW     =  self._PIN_ENC_B_RAW(   self,  Access.R,  0x00000002,  1,   signed=False)
+            self.PIN_ENC_N_RAW     =  self._PIN_ENC_N_RAW(   self,  Access.R,  0x00000004,  2,   signed=False)
+            self.PIN_HALL_U_RAW    =  self._PIN_HALL_U_RAW(  self,  Access.R,  0x00000008,  3,   signed=False)
+            self.PIN_HALL_V_RAW    =  self._PIN_HALL_V_RAW(  self,  Access.R,  0x00000010,  4,   signed=False)
+            self.PIN_HALL_W_RAW    =  self._PIN_HALL_W_RAW(  self,  Access.R,  0x00000020,  5,   signed=False)
+            self.PIN_REF_L_RAW     =  self._PIN_REF_L_RAW(   self,  Access.R,  0x00000040,  6,   signed=False)
+            self.PIN_REF_R_RAW     =  self._PIN_REF_R_RAW(   self,  Access.R,  0x00000080,  7,   signed=False)
+            self.PIN_SDI_RAW       =  self._PIN_SDI_RAW(     self,  Access.R,  0x00000100,  8,   signed=False)
+            self.PIN_SDO_RAW       =  self._PIN_SDO_RAW(     self,  Access.R,  0x00000200,  9,   signed=False)
+            self.PIN_SCK_RAW       =  self._PIN_SCK_RAW(     self,  Access.R,  0x00000400,  10,  signed=False)
+            self.PIN_CSN_RAW       =  self._PIN_CSN_RAW(     self,  Access.R,  0x00000800,  11,  signed=False)
+            self.PIN_PWM_IN_RAW    =  self._PIN_PWM_IN_RAW(  self,  Access.R,  0x00001000,  12,  signed=False)
+            self.PIN_UART_RXD_RAW  =  self._PIN_UART_RXD_RAW(self,  Access.R,  0x00002000,  13,  signed=False)
+            self.PIN_DRV_EN        =  self._PIN_DRV_EN(      self,  Access.R,  0x00008000,  15,  signed=False)
+            self.ENC_A             =  self._ENC_A(           self,  Access.R,  0x00010000,  16,  signed=False)
+            self.ENC_B             =  self._ENC_B(           self,  Access.R,  0x00020000,  17,  signed=False)
+            self.ENC_N             =  self._ENC_N(           self,  Access.R,  0x00040000,  18,  signed=False)
+            self.ENC2_A            =  self._ENC2_A(          self,  Access.R,  0x00080000,  19,  signed=False)
+            self.ENC2_B            =  self._ENC2_B(          self,  Access.R,  0x00100000,  20,  signed=False)
+            self.ENC2_N            =  self._ENC2_N(          self,  Access.R,  0x00200000,  21,  signed=False)
+            self.HALL_U            =  self._HALL_U(          self,  Access.R,  0x00400000,  22,  signed=False)
+            self.HALL_V            =  self._HALL_V(          self,  Access.R,  0x00800000,  23,  signed=False)
+            self.HALL_W            =  self._HALL_W(          self,  Access.R,  0x01000000,  24,  signed=False)
+            self.REF_L             =  self._REF_L(           self,  Access.R,  0x02000000,  25,  signed=False)
+            self.REF_R             =  self._REF_R(           self,  Access.R,  0x04000000,  26,  signed=False)
+            self.REF_H             =  self._REF_H(           self,  Access.R,  0x08000000,  27,  signed=False)
+            self.DIRECT_IN0        =  self._DIRECT_IN0(      self,  Access.R,  0x10000000,  28,  signed=False)
+            self.DIRECT_IN1        =  self._DIRECT_IN1(      self,  Access.R,  0x20000000,  29,  signed=False)
+            self.DIR_IN            =  self._DIR_IN(          self,  Access.R,  0x40000000,  30,  signed=False)
+            self.PWM_IN            =  self._PWM_IN(          self,  Access.R,  0x80000000,  31,  signed=False)
 
     class _OUTPUTS_RAW(Register):
 
@@ -485,48 +485,48 @@ class _CHIP(RegisterGroup):
 
     class _IO_MATRIX(Register):
 
-        class _PIN_ENCA(Field):
+        class _PIN_ENC_A(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.ENC_A        =  Option(0,  parent,  "ENC_A")
+                    self.AINN_U       =  Option(1,  parent,  "AINN_U")
+                    self.HALL_U       =  Option(2,  parent,  "HALL_U")
+                    self.DIRECT_OUT0  =  Option(3,  parent,  "DIRECT_OUT0")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCA", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_A", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_ENCB(Field):
+        class _PIN_ENC_B(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.ENC_B       =  Option(0,  parent,  "ENC_B")
+                    self.AINN_V      =  Option(1,  parent,  "AINN_V")
+                    self.HALL_V      =  Option(2,  parent,  "HALL_V")
+                    self.DIRECT_IN0  =  Option(3,  parent,  "DIRECT_IN0")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCB", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_B", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_ENCN(Field):
+        class _PIN_ENC_N(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.ENC_N            =  Option(0,  parent,  "ENC_N")
+                    self.AINN_W           =  Option(1,  parent,  "AINN_W")
+                    self.HALL_W           =  Option(2,  parent,  "HALL_W")
+                    self.DIRECT_IN1_OUT1  =  Option(3,  parent,  "DIRECT_IN1_OUT1")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCN", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_N", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
@@ -535,12 +535,12 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC              =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1            =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2            =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3            =  Option(3,  parent,  "ALTR_FUNC_3")
-                    self.DIG_DIFF_ENCA_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENCA_MONITOR")
-                    self.DIG_DIFF_ENCA_N        =  Option(7,  parent,  "DIG_DIFF_ENCA_N")
+                    self.HALL_U                  =  Option(0,  parent,  "HALL_U")
+                    self.AINP_U                  =  Option(1,  parent,  "AINP_U")
+                    self.ENC2_A                  =  Option(2,  parent,  "ENC2_A")
+                    self.SDA                     =  Option(3,  parent,  "SDA")
+                    self.DIG_DIFF_ENC_A_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENC_A_MONITOR")
+                    self.DIG_DIFF_ENC_A_N        =  Option(7,  parent,  "DIG_DIFF_ENC_A_N")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_HALL_U", parent, access, mask, shift, signed=signed)
@@ -552,14 +552,14 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC              =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1            =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2            =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3            =  Option(3,  parent,  "ALTR_FUNC_3")
-                    self.ALTR_FUNC_4            =  Option(4,  parent,  "ALTR_FUNC_4")
-                    self.ALTR_FUNC_3_SCL_OD     =  Option(5,  parent,  "ALTR_FUNC_3_SCL_OD")
-                    self.DIG_DIFF_ENCB_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENCB_MONITOR")
-                    self.DIG_DIFF_ENCB_N        =  Option(7,  parent,  "DIG_DIFF_ENCB_N")
+                    self.HALL_V                  =  Option(0,  parent,  "HALL_V")
+                    self.AINP_V                  =  Option(1,  parent,  "AINP_V")
+                    self.ENC2_B                  =  Option(2,  parent,  "ENC2_B")
+                    self.SCL                     =  Option(3,  parent,  "SCL")
+                    self.BRAKE                   =  Option(4,  parent,  "BRAKE")
+                    self.SCL_OD                  =  Option(5,  parent,  "SCL_OD")
+                    self.DIG_DIFF_ENC_B_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENC_B_MONITOR")
+                    self.DIG_DIFF_ENC_B_N        =  Option(7,  parent,  "DIG_DIFF_ENC_B_N")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_HALL_V", parent, access, mask, shift, signed=signed)
@@ -571,45 +571,45 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC              =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1            =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2            =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3            =  Option(3,  parent,  "ALTR_FUNC_3")
-                    self.ALTR_FUNC_4            =  Option(4,  parent,  "ALTR_FUNC_4")
-                    self.DIG_DIFF_ENCN_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENCN_MONITOR")
-                    self.DIG_DIFF_ENCN_N        =  Option(7,  parent,  "DIG_DIFF_ENCN_N")
+                    self.HALL_W                  =  Option(0,  parent,  "HALL_W")
+                    self.AINP_W                  =  Option(1,  parent,  "AINP_W")
+                    self.ENC2_N                  =  Option(2,  parent,  "ENC2_N")
+                    self.DIRECT_OUT2             =  Option(3,  parent,  "DIRECT_OUT2")
+                    self.REF_H                   =  Option(4,  parent,  "REF_H")
+                    self.DIG_DIFF_ENC_N_MONITOR  =  Option(6,  parent,  "DIG_DIFF_ENC_N_MONITOR")
+                    self.DIG_DIFF_ENC_N_N        =  Option(7,  parent,  "DIG_DIFF_ENC_N_N")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_HALL_W", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_REFL(Field):
+        class _PIN_REF_L(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.REF_L       =  Option(0,  parent,  "REF_L")
+                    self.REF_H       =  Option(1,  parent,  "REF_H")
+                    self.DIRECT_IN0  =  Option(3,  parent,  "DIRECT_IN0")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_REFR(Field):
+        class _PIN_REF_R(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.REF_L        =  Option(0,  parent,  "REF_L")
+                    self.REF_H        =  Option(1,  parent,  "REF_H")
+                    self.BRAKE        =  Option(2,  parent,  "BRAKE")
+                    self.DIRECT_OUT1  =  Option(3,  parent,  "DIRECT_OUT1")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
@@ -618,9 +618,9 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.SDI         =  Option(0,  parent,  "SDI")
+                    self.DIR_IN      =  Option(1,  parent,  "DIR_IN")
+                    self.DIRECT_IN0  =  Option(3,  parent,  "DIRECT_IN0")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_SDI", parent, access, mask, shift, signed=signed)
@@ -632,9 +632,9 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.SDO          =  Option(0,  parent,  "SDO")
+                    self.BRAKE        =  Option(1,  parent,  "BRAKE")
+                    self.DIRECT_OUT0  =  Option(3,  parent,  "DIRECT_OUT0")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_SDO", parent, access, mask, shift, signed=signed)
@@ -646,8 +646,8 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_3  =  Option(1,  parent,  "ALTR_FUNC_3")
+                    self.SCK         =  Option(0,  parent,  "SCK")
+                    self.DIRECT_IN1  =  Option(1,  parent,  "DIRECT_IN1")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_SCK", parent, access, mask, shift, signed=signed)
@@ -659,41 +659,41 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.PWM_IN      =  Option(0,  parent,  "PWM_IN")
+                    self.AIN         =  Option(1,  parent,  "AIN")
+                    self.DIRECT_IN1  =  Option(3,  parent,  "DIRECT_IN1")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_PWM_IN", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_RXD(Field):
+        class _PIN_UART_RXD(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.UART_RXD    =  Option(0,  parent,  "UART_RXD")
+                    self.DIR_IN      =  Option(1,  parent,  "DIR_IN")
+                    self.DIRECT_IN0  =  Option(3,  parent,  "DIRECT_IN0")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_RXD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_RXD", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _PIN_TXD(Field):
+        class _PIN_UART_TXD(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.UART_TXD     =  Option(0,  parent,  "UART_TXD")
+                    self.BRAKE        =  Option(1,  parent,  "BRAKE")
+                    self.DIRECT_OUT0  =  Option(2,  parent,  "DIRECT_OUT0")
+                    self.DIRECT_OUT1  =  Option(3,  parent,  "DIRECT_OUT1")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_TXD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_TXD", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
@@ -702,10 +702,10 @@ class _CHIP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.MAIN_FUNC    =  Option(0,  parent,  "MAIN_FUNC")
-                    self.ALTR_FUNC_1  =  Option(1,  parent,  "ALTR_FUNC_1")
-                    self.ALTR_FUNC_2  =  Option(2,  parent,  "ALTR_FUNC_2")
-                    self.ALTR_FUNC_3  =  Option(3,  parent,  "ALTR_FUNC_3")
+                    self.FAULTN_OD  =  Option(0,  parent,  "FAULTN_OD")
+                    self.INT_OD     =  Option(1,  parent,  "INT_OD")
+                    self.FAULTN_PP  =  Option(2,  parent,  "FAULTN_PP")
+                    self.INT_PP     =  Option(3,  parent,  "INT_PP")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PIN_FAULTN", parent, access, mask, shift, signed=signed)
@@ -714,42 +714,42 @@ class _CHIP(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("IO_MATRIX", parent, access, address, signed)
-            self.PIN_ENCA    =  self._PIN_ENCA(  self,  Access.RW,  0x00000003,  0,   signed=False)
-            self.PIN_ENCB    =  self._PIN_ENCB(  self,  Access.RW,  0x0000000C,  2,   signed=False)
-            self.PIN_ENCN    =  self._PIN_ENCN(  self,  Access.RW,  0x00000030,  4,   signed=False)
-            self.PIN_HALL_U  =  self._PIN_HALL_U(self,  Access.RW,  0x000001C0,  6,   signed=False)
-            self.PIN_HALL_V  =  self._PIN_HALL_V(self,  Access.RW,  0x00000E00,  9,   signed=False)
-            self.PIN_HALL_W  =  self._PIN_HALL_W(self,  Access.RW,  0x00007000,  12,  signed=False)
-            self.PIN_REFL    =  self._PIN_REFL(  self,  Access.RW,  0x00018000,  15,  signed=False)
-            self.PIN_REFR    =  self._PIN_REFR(  self,  Access.RW,  0x00060000,  17,  signed=False)
-            self.PIN_SDI     =  self._PIN_SDI(   self,  Access.RW,  0x00180000,  19,  signed=False)
-            self.PIN_SDO     =  self._PIN_SDO(   self,  Access.RW,  0x00600000,  21,  signed=False)
-            self.PIN_SCK     =  self._PIN_SCK(   self,  Access.RW,  0x00800000,  23,  signed=False)
-            self.PIN_PWM_IN  =  self._PIN_PWM_IN(self,  Access.RW,  0x03000000,  24,  signed=False)
-            self.PIN_RXD     =  self._PIN_RXD(   self,  Access.RW,  0x0C000000,  26,  signed=False)
-            self.PIN_TXD     =  self._PIN_TXD(   self,  Access.RW,  0x30000000,  28,  signed=False)
-            self.PIN_FAULTN  =  self._PIN_FAULTN(self,  Access.RW,  0xC0000000,  30,  signed=False)
+            self.PIN_ENC_A     =  self._PIN_ENC_A(   self,  Access.RW,  0x00000003,  0,   signed=False)
+            self.PIN_ENC_B     =  self._PIN_ENC_B(   self,  Access.RW,  0x0000000C,  2,   signed=False)
+            self.PIN_ENC_N     =  self._PIN_ENC_N(   self,  Access.RW,  0x00000030,  4,   signed=False)
+            self.PIN_HALL_U    =  self._PIN_HALL_U(  self,  Access.RW,  0x000001C0,  6,   signed=False)
+            self.PIN_HALL_V    =  self._PIN_HALL_V(  self,  Access.RW,  0x00000E00,  9,   signed=False)
+            self.PIN_HALL_W    =  self._PIN_HALL_W(  self,  Access.RW,  0x00007000,  12,  signed=False)
+            self.PIN_REF_L     =  self._PIN_REF_L(   self,  Access.RW,  0x00018000,  15,  signed=False)
+            self.PIN_REF_R     =  self._PIN_REF_R(   self,  Access.RW,  0x00060000,  17,  signed=False)
+            self.PIN_SDI       =  self._PIN_SDI(     self,  Access.RW,  0x00180000,  19,  signed=False)
+            self.PIN_SDO       =  self._PIN_SDO(     self,  Access.RW,  0x00600000,  21,  signed=False)
+            self.PIN_SCK       =  self._PIN_SCK(     self,  Access.RW,  0x00800000,  23,  signed=False)
+            self.PIN_PWM_IN    =  self._PIN_PWM_IN(  self,  Access.RW,  0x03000000,  24,  signed=False)
+            self.PIN_UART_RXD  =  self._PIN_UART_RXD(self,  Access.RW,  0x0C000000,  26,  signed=False)
+            self.PIN_UART_TXD  =  self._PIN_UART_TXD(self,  Access.RW,  0x30000000,  28,  signed=False)
+            self.PIN_FAULTN    =  self._PIN_FAULTN(  self,  Access.RW,  0xC0000000,  30,  signed=False)
 
     class _IO_PU_PD(Register):
 
-        class _PIN_ENCA_PU(Field):
+        class _PIN_ENC_A_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCA_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_A_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCB_PU(Field):
+        class _PIN_ENC_B_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCB_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_B_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCN_PU(Field):
+        class _PIN_ENC_N_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCN_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_N_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -774,38 +774,38 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_REFL_PU(Field):
+        class _PIN_REF_L_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFL_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_L_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_REFR_PU(Field):
+        class _PIN_REF_R_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFR_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_R_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCA_PD(Field):
+        class _PIN_ENC_A_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCA_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_A_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCB_PD(Field):
+        class _PIN_ENC_B_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCB_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_B_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_ENCN_PD(Field):
+        class _PIN_ENC_N_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_ENCN_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_ENC_N_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -830,17 +830,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_REFL_PD(Field):
+        class _PIN_REF_L_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFL_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_L_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_REFR_PD(Field):
+        class _PIN_REF_R_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFR_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_R_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -865,10 +865,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_RXD_PU(Field):
+        class _PIN_UART_RXD_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_RXD_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_RXD_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -879,10 +879,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_TXD_PU(Field):
+        class _PIN_UART_TXD_PU(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_TXD_PU", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_TXD_PU", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -914,10 +914,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_RXD_PD(Field):
+        class _PIN_UART_RXD_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_RXD_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_RXD_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -928,10 +928,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _PIN_TXD_PD(Field):
+        class _PIN_UART_TXD_PD(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_TXD_PD", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_UART_TXD_PD", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -944,57 +944,57 @@ class _CHIP(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("IO_PU_PD", parent, access, address, signed)
-            self.PIN_ENCA_PU    =  self._PIN_ENCA_PU(  self,  Access.RW,  0x00000001,  0,   signed=False)
-            self.PIN_ENCB_PU    =  self._PIN_ENCB_PU(  self,  Access.RW,  0x00000002,  1,   signed=False)
-            self.PIN_ENCN_PU    =  self._PIN_ENCN_PU(  self,  Access.RW,  0x00000004,  2,   signed=False)
-            self.PIN_HALL_U_PU  =  self._PIN_HALL_U_PU(self,  Access.RW,  0x00000008,  3,   signed=False)
-            self.PIN_HALL_V_PU  =  self._PIN_HALL_V_PU(self,  Access.RW,  0x00000010,  4,   signed=False)
-            self.PIN_HALL_W_PU  =  self._PIN_HALL_W_PU(self,  Access.RW,  0x00000020,  5,   signed=False)
-            self.PIN_REFL_PU    =  self._PIN_REFL_PU(  self,  Access.RW,  0x00000040,  6,   signed=False)
-            self.PIN_REFR_PU    =  self._PIN_REFR_PU(  self,  Access.RW,  0x00000080,  7,   signed=False)
-            self.PIN_ENCA_PD    =  self._PIN_ENCA_PD(  self,  Access.RW,  0x00000100,  8,   signed=False)
-            self.PIN_ENCB_PD    =  self._PIN_ENCB_PD(  self,  Access.RW,  0x00000200,  9,   signed=False)
-            self.PIN_ENCN_PD    =  self._PIN_ENCN_PD(  self,  Access.RW,  0x00000400,  10,  signed=False)
-            self.PIN_HALL_U_PD  =  self._PIN_HALL_U_PD(self,  Access.RW,  0x00000800,  11,  signed=False)
-            self.PIN_HALL_V_PD  =  self._PIN_HALL_V_PD(self,  Access.RW,  0x00001000,  12,  signed=False)
-            self.PIN_HALL_W_PD  =  self._PIN_HALL_W_PD(self,  Access.RW,  0x00002000,  13,  signed=False)
-            self.PIN_REFL_PD    =  self._PIN_REFL_PD(  self,  Access.RW,  0x00004000,  14,  signed=False)
-            self.PIN_REFR_PD    =  self._PIN_REFR_PD(  self,  Access.RW,  0x00008000,  15,  signed=False)
-            self.PIN_SDI_PU     =  self._PIN_SDI_PU(   self,  Access.RW,  0x00010000,  16,  signed=False)
-            self.PIN_SCK_PU     =  self._PIN_SCK_PU(   self,  Access.RW,  0x00020000,  17,  signed=False)
-            self.PIN_PWM_IN_PU  =  self._PIN_PWM_IN_PU(self,  Access.RW,  0x00040000,  18,  signed=False)
-            self.PIN_RXD_PU     =  self._PIN_RXD_PU(   self,  Access.RW,  0x00080000,  19,  signed=False)
-            self.PIN_SDO_PU     =  self._PIN_SDO_PU(   self,  Access.RW,  0x00100000,  20,  signed=False)
-            self.PIN_TXD_PU     =  self._PIN_TXD_PU(   self,  Access.RW,  0x00200000,  21,  signed=False)
-            self.PIN_FAULTN_PU  =  self._PIN_FAULTN_PU(self,  Access.RW,  0x00400000,  22,  signed=False)
-            self.PIN_SDI_PD     =  self._PIN_SDI_PD(   self,  Access.RW,  0x01000000,  24,  signed=False)
-            self.PIN_SCK_PD     =  self._PIN_SCK_PD(   self,  Access.RW,  0x02000000,  25,  signed=False)
-            self.PIN_PWM_IN_PD  =  self._PIN_PWM_IN_PD(self,  Access.RW,  0x04000000,  26,  signed=False)
-            self.PIN_RXD_PD     =  self._PIN_RXD_PD(   self,  Access.RW,  0x08000000,  27,  signed=False)
-            self.PIN_SDO_PD     =  self._PIN_SDO_PD(   self,  Access.RW,  0x10000000,  28,  signed=False)
-            self.PIN_TXD_PD     =  self._PIN_TXD_PD(   self,  Access.RW,  0x20000000,  29,  signed=False)
-            self.PIN_FAULTN_PD  =  self._PIN_FAULTN_PD(self,  Access.RW,  0x40000000,  30,  signed=False)
+            self.PIN_ENC_A_PU     =  self._PIN_ENC_A_PU(   self,  Access.RW,  0x00000001,  0,   signed=False)
+            self.PIN_ENC_B_PU     =  self._PIN_ENC_B_PU(   self,  Access.RW,  0x00000002,  1,   signed=False)
+            self.PIN_ENC_N_PU     =  self._PIN_ENC_N_PU(   self,  Access.RW,  0x00000004,  2,   signed=False)
+            self.PIN_HALL_U_PU    =  self._PIN_HALL_U_PU(  self,  Access.RW,  0x00000008,  3,   signed=False)
+            self.PIN_HALL_V_PU    =  self._PIN_HALL_V_PU(  self,  Access.RW,  0x00000010,  4,   signed=False)
+            self.PIN_HALL_W_PU    =  self._PIN_HALL_W_PU(  self,  Access.RW,  0x00000020,  5,   signed=False)
+            self.PIN_REF_L_PU     =  self._PIN_REF_L_PU(   self,  Access.RW,  0x00000040,  6,   signed=False)
+            self.PIN_REF_R_PU     =  self._PIN_REF_R_PU(   self,  Access.RW,  0x00000080,  7,   signed=False)
+            self.PIN_ENC_A_PD     =  self._PIN_ENC_A_PD(   self,  Access.RW,  0x00000100,  8,   signed=False)
+            self.PIN_ENC_B_PD     =  self._PIN_ENC_B_PD(   self,  Access.RW,  0x00000200,  9,   signed=False)
+            self.PIN_ENC_N_PD     =  self._PIN_ENC_N_PD(   self,  Access.RW,  0x00000400,  10,  signed=False)
+            self.PIN_HALL_U_PD    =  self._PIN_HALL_U_PD(  self,  Access.RW,  0x00000800,  11,  signed=False)
+            self.PIN_HALL_V_PD    =  self._PIN_HALL_V_PD(  self,  Access.RW,  0x00001000,  12,  signed=False)
+            self.PIN_HALL_W_PD    =  self._PIN_HALL_W_PD(  self,  Access.RW,  0x00002000,  13,  signed=False)
+            self.PIN_REF_L_PD     =  self._PIN_REF_L_PD(   self,  Access.RW,  0x00004000,  14,  signed=False)
+            self.PIN_REF_R_PD     =  self._PIN_REF_R_PD(   self,  Access.RW,  0x00008000,  15,  signed=False)
+            self.PIN_SDI_PU       =  self._PIN_SDI_PU(     self,  Access.RW,  0x00010000,  16,  signed=False)
+            self.PIN_SCK_PU       =  self._PIN_SCK_PU(     self,  Access.RW,  0x00020000,  17,  signed=False)
+            self.PIN_PWM_IN_PU    =  self._PIN_PWM_IN_PU(  self,  Access.RW,  0x00040000,  18,  signed=False)
+            self.PIN_UART_RXD_PU  =  self._PIN_UART_RXD_PU(self,  Access.RW,  0x00080000,  19,  signed=False)
+            self.PIN_SDO_PU       =  self._PIN_SDO_PU(     self,  Access.RW,  0x00100000,  20,  signed=False)
+            self.PIN_UART_TXD_PU  =  self._PIN_UART_TXD_PU(self,  Access.RW,  0x00200000,  21,  signed=False)
+            self.PIN_FAULTN_PU    =  self._PIN_FAULTN_PU(  self,  Access.RW,  0x00400000,  22,  signed=False)
+            self.PIN_SDI_PD       =  self._PIN_SDI_PD(     self,  Access.RW,  0x01000000,  24,  signed=False)
+            self.PIN_SCK_PD       =  self._PIN_SCK_PD(     self,  Access.RW,  0x02000000,  25,  signed=False)
+            self.PIN_PWM_IN_PD    =  self._PIN_PWM_IN_PD(  self,  Access.RW,  0x04000000,  26,  signed=False)
+            self.PIN_UART_RXD_PD  =  self._PIN_UART_RXD_PD(self,  Access.RW,  0x08000000,  27,  signed=False)
+            self.PIN_SDO_PD       =  self._PIN_SDO_PD(     self,  Access.RW,  0x10000000,  28,  signed=False)
+            self.PIN_UART_TXD_PD  =  self._PIN_UART_TXD_PD(self,  Access.RW,  0x20000000,  29,  signed=False)
+            self.PIN_FAULTN_PD    =  self._PIN_FAULTN_PD(  self,  Access.RW,  0x40000000,  30,  signed=False)
 
     class _IO_CONFIG(Register):
 
-        class _INV_PIN_ENCA(Field):
+        class _INV_PIN_ENC_A(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("INV_PIN_ENCA", parent, access, mask, shift, signed=signed)
+                super().__init__("INV_PIN_ENC_A", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _INV_PIN_ENCB(Field):
+        class _INV_PIN_ENC_B(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("INV_PIN_ENCB", parent, access, mask, shift, signed=signed)
+                super().__init__("INV_PIN_ENC_B", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _INV_PIN_ENCN(Field):
+        class _INV_PIN_ENC_N(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("INV_PIN_ENCN", parent, access, mask, shift, signed=signed)
+                super().__init__("INV_PIN_ENC_N", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1019,17 +1019,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _INV_PIN_REFL(Field):
+        class _INV_PIN_REF_L(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("INV_PIN_REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("INV_PIN_REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _INV_PIN_REFR(Field):
+        class _INV_PIN_REF_R(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("INV_PIN_REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("INV_PIN_REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1068,8 +1068,8 @@ class _CHIP(RegisterGroup):
                     super().__init__(parent)
                     self.NO_FLT    =  Option(0,  parent,  "NO_FLT")
                     self.FLT_1M    =  Option(1,  parent,  "FLT_1M")
-                    self.FLT_500k  =  Option(2,  parent,  "FLT_500k")
-                    self.FLT_100k  =  Option(3,  parent,  "FLT_100k")
+                    self.FLT_500K  =  Option(2,  parent,  "FLT_500K")
+                    self.FLT_100K  =  Option(3,  parent,  "FLT_100K")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("ENC_FLT", parent, access, mask, shift, signed=signed)
@@ -1083,8 +1083,8 @@ class _CHIP(RegisterGroup):
                     super().__init__(parent)
                     self.NO_FLT    =  Option(0,  parent,  "NO_FLT")
                     self.FLT_1M    =  Option(1,  parent,  "FLT_1M")
-                    self.FLT_500k  =  Option(2,  parent,  "FLT_500k")
-                    self.FLT_100k  =  Option(3,  parent,  "FLT_100k")
+                    self.FLT_500K  =  Option(2,  parent,  "FLT_500K")
+                    self.FLT_100K  =  Option(3,  parent,  "FLT_100K")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("HALL_FLT", parent, access, mask, shift, signed=signed)
@@ -1098,8 +1098,8 @@ class _CHIP(RegisterGroup):
                     super().__init__(parent)
                     self.NO_FLT    =  Option(0,  parent,  "NO_FLT")
                     self.FLT_1M    =  Option(1,  parent,  "FLT_1M")
-                    self.FLT_500k  =  Option(2,  parent,  "FLT_500k")
-                    self.FLT_100k  =  Option(3,  parent,  "FLT_100k")
+                    self.FLT_500K  =  Option(2,  parent,  "FLT_500K")
+                    self.FLT_100K  =  Option(3,  parent,  "FLT_100K")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("REF_FLT", parent, access, mask, shift, signed=signed)
@@ -1113,8 +1113,8 @@ class _CHIP(RegisterGroup):
                     super().__init__(parent)
                     self.NO_FLT    =  Option(0,  parent,  "NO_FLT")
                     self.FLT_1M    =  Option(1,  parent,  "FLT_1M")
-                    self.FLT_500k  =  Option(2,  parent,  "FLT_500k")
-                    self.FLT_100k  =  Option(3,  parent,  "FLT_100k")
+                    self.FLT_500K  =  Option(2,  parent,  "FLT_500K")
+                    self.FLT_100K  =  Option(3,  parent,  "FLT_100K")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PWM_IN_FLT", parent, access, mask, shift, signed=signed)
@@ -1151,17 +1151,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = self._Choice(self)
 
-        class _PIN_REFR_ONLY(Field):
+        class _PIN_REF_L_ONLY(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFR_ONLY", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_L_ONLY", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _PIN_REFL_ONLY(Field):
+        class _PIN_REF_R_ONLY(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PIN_REFL_ONLY", parent, access, mask, shift, signed=signed)
+                super().__init__("PIN_REF_R_ONLY", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1174,14 +1174,14 @@ class _CHIP(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("IO_CONFIG", parent, access, address, signed)
-            self.INV_PIN_ENCA    =  self._INV_PIN_ENCA(  self,  Access.RW,  0x00000001,  0,   signed=False)
-            self.INV_PIN_ENCB    =  self._INV_PIN_ENCB(  self,  Access.RW,  0x00000002,  1,   signed=False)
-            self.INV_PIN_ENCN    =  self._INV_PIN_ENCN(  self,  Access.RW,  0x00000004,  2,   signed=False)
+            self.INV_PIN_ENC_A   =  self._INV_PIN_ENC_A( self,  Access.RW,  0x00000001,  0,   signed=False)
+            self.INV_PIN_ENC_B   =  self._INV_PIN_ENC_B( self,  Access.RW,  0x00000002,  1,   signed=False)
+            self.INV_PIN_ENC_N   =  self._INV_PIN_ENC_N( self,  Access.RW,  0x00000004,  2,   signed=False)
             self.INV_PIN_HALL_U  =  self._INV_PIN_HALL_U(self,  Access.RW,  0x00000008,  3,   signed=False)
             self.INV_PIN_HALL_V  =  self._INV_PIN_HALL_V(self,  Access.RW,  0x00000010,  4,   signed=False)
             self.INV_PIN_HALL_W  =  self._INV_PIN_HALL_W(self,  Access.RW,  0x00000020,  5,   signed=False)
-            self.INV_PIN_REFL    =  self._INV_PIN_REFL(  self,  Access.RW,  0x00000040,  6,   signed=False)
-            self.INV_PIN_REFR    =  self._INV_PIN_REFR(  self,  Access.RW,  0x00000080,  7,   signed=False)
+            self.INV_PIN_REF_L   =  self._INV_PIN_REF_L( self,  Access.RW,  0x00000040,  6,   signed=False)
+            self.INV_PIN_REF_R   =  self._INV_PIN_REF_R( self,  Access.RW,  0x00000080,  7,   signed=False)
             self.INV_PIN_SDI     =  self._INV_PIN_SDI(   self,  Access.RW,  0x00000100,  8,   signed=False)
             self.INV_PIN_SCK     =  self._INV_PIN_SCK(   self,  Access.RW,  0x00000200,  9,   signed=False)
             self.INV_PIN_PWM_IN  =  self._INV_PIN_PWM_IN(self,  Access.RW,  0x00000400,  10,  signed=False)
@@ -1192,16 +1192,16 @@ class _CHIP(RegisterGroup):
             self.PWM_IN_FLT      =  self._PWM_IN_FLT(    self,  Access.RW,  0x000C0000,  18,  signed=False)
             self.ANA_DIV_VCCIO   =  self._ANA_DIV_VCCIO( self,  Access.RW,  0x00300000,  20,  signed=False)
             self.ANA_DIV_VCCIOF  =  self._ANA_DIV_VCCIOF(self,  Access.RW,  0x00C00000,  22,  signed=False)
-            self.PIN_REFR_ONLY   =  self._PIN_REFR_ONLY( self,  Access.RW,  0x01000000,  24,  signed=False)
-            self.PIN_REFL_ONLY   =  self._PIN_REFL_ONLY( self,  Access.RW,  0x02000000,  25,  signed=False)
+            self.PIN_REF_L_ONLY  =  self._PIN_REF_L_ONLY(self,  Access.RW,  0x01000000,  24,  signed=False)
+            self.PIN_REF_R_ONLY  =  self._PIN_REF_R_ONLY(self,  Access.RW,  0x02000000,  25,  signed=False)
             self.DIFF_DELAY      =  self._DIFF_DELAY(    self,  Access.RW,  0xF0000000,  28,  signed=False)
 
     class _STATUS_FLAGS(Register):
 
-        class _OTP_FAIL_STATUS(Field):
+        class _PWRUP_FAIL_STATUS(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("OTP_FAIL_STATUS", parent, access, mask, shift, signed=signed)
+                super().__init__("PWRUP_FAIL_STATUS", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1303,10 +1303,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _UC_FAIL_STATUS(Field):
+        class _IO_CONTROLLER_STATUS(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("UC_FAIL_STATUS", parent, access, mask, shift, signed=signed)
+                super().__init__("IO_CONTROLLER_STATUS", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1338,17 +1338,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _RAMP_REFLR_STATUS(Field):
+        class _RAMP_REF_LR_STATUS(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("RAMP_REFLR_STATUS", parent, access, mask, shift, signed=signed)
+                super().__init__("RAMP_REF_LR_STATUS", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _RAMP_REFH_STATUS(Field):
+        class _RAMP_REF_H_STATUS(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("RAMP_REFH_STATUS", parent, access, mask, shift, signed=signed)
+                super().__init__("RAMP_REF_H_STATUS", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1408,23 +1408,23 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _CORE_OFF_STATE(Field):
+        class _SYS_READY_STATE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("CORE_OFF_STATE", parent, access, mask, shift, signed=signed)
+                super().__init__("SYS_READY_STATE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _CORE_ON_STATE(Field):
+        class _GDRV_ON_STATE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("CORE_ON_STATE", parent, access, mask, shift, signed=signed)
+                super().__init__("GDRV_ON_STATE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
         def __init__(self, parent, access, address, signed):
             super().__init__("STATUS_FLAGS", parent, access, address, signed)
-            self.OTP_FAIL_STATUS             =  self._OTP_FAIL_STATUS(           self,  Access.R,  0x00000001,  0,   signed=False)
+            self.PWRUP_FAIL_STATUS           =  self._PWRUP_FAIL_STATUS(         self,  Access.R,  0x00000001,  0,   signed=False)
             self.SPI_FAIL_STATUS             =  self._SPI_FAIL_STATUS(           self,  Access.R,  0x00000002,  1,   signed=False)
             self.UART_FAIL_STATUS            =  self._UART_FAIL_STATUS(          self,  Access.R,  0x00000004,  2,   signed=False)
             self.VCCIOF_FAIL_STATUS          =  self._VCCIOF_FAIL_STATUS(        self,  Access.R,  0x00000008,  3,   signed=False)
@@ -1439,13 +1439,13 @@ class _CHIP(RegisterGroup):
             self.SHRT_FAIL_STATUS            =  self._SHRT_FAIL_STATUS(          self,  Access.R,  0x00001000,  12,  signed=False)
             self.OT_FAIL_STATUS              =  self._OT_FAIL_STATUS(            self,  Access.R,  0x00002000,  13,  signed=False)
             self.DIFF_ENC_FAIL_STATUS        =  self._DIFF_ENC_FAIL_STATUS(      self,  Access.R,  0x00004000,  14,  signed=False)
-            self.UC_FAIL_STATUS              =  self._UC_FAIL_STATUS(            self,  Access.R,  0x00008000,  15,  signed=False)
+            self.IO_CONTROLLER_STATUS        =  self._IO_CONTROLLER_STATUS(      self,  Access.R,  0x00008000,  15,  signed=False)
             self.RAMP_STALL_FAIL_STATUS      =  self._RAMP_STALL_FAIL_STATUS(    self,  Access.R,  0x00010000,  16,  signed=False)
             self.RAMP_TARGET_REACHED_STATUS  =  self._RAMP_TARGET_REACHED_STATUS(self,  Access.R,  0x00020000,  17,  signed=False)
             self.RAMP_VEL_REACHED_STATUS     =  self._RAMP_VEL_REACHED_STATUS(   self,  Access.R,  0x00040000,  18,  signed=False)
             self.RAMP_VZERO_STATUS           =  self._RAMP_VZERO_STATUS(         self,  Access.R,  0x00080000,  19,  signed=False)
-            self.RAMP_REFLR_STATUS           =  self._RAMP_REFLR_STATUS(         self,  Access.R,  0x00100000,  20,  signed=False)
-            self.RAMP_REFH_STATUS            =  self._RAMP_REFH_STATUS(          self,  Access.R,  0x00200000,  21,  signed=False)
+            self.RAMP_REF_LR_STATUS          =  self._RAMP_REF_LR_STATUS(        self,  Access.R,  0x00100000,  20,  signed=False)
+            self.RAMP_REF_H_STATUS           =  self._RAMP_REF_H_STATUS(         self,  Access.R,  0x00200000,  21,  signed=False)
             self.ABN_FAIL_STATUS             =  self._ABN_FAIL_STATUS(           self,  Access.R,  0x00400000,  22,  signed=False)
             self.HALL_FAIL_STATUS            =  self._HALL_FAIL_STATUS(          self,  Access.R,  0x00800000,  23,  signed=False)
             self.CURRENT_OVERLOAD_STATUS     =  self._CURRENT_OVERLOAD_STATUS(   self,  Access.R,  0x01000000,  24,  signed=False)
@@ -1454,8 +1454,8 @@ class _CHIP(RegisterGroup):
             self.VM_TEMP_CLIPPED_STATUS      =  self._VM_TEMP_CLIPPED_STATUS(    self,  Access.R,  0x08000000,  27,  signed=False)
             self.OV_VM_LIMIT_FAIL_STATUS     =  self._OV_VM_LIMIT_FAIL_STATUS(   self,  Access.R,  0x10000000,  28,  signed=False)
             self.OVERTEMP_FAIL_STATUS        =  self._OVERTEMP_FAIL_STATUS(      self,  Access.R,  0x20000000,  29,  signed=False)
-            self.CORE_OFF_STATE              =  self._CORE_OFF_STATE(            self,  Access.R,  0x40000000,  30,  signed=False)
-            self.CORE_ON_STATE               =  self._CORE_ON_STATE(             self,  Access.R,  0x80000000,  31,  signed=False)
+            self.SYS_READY_STATE             =  self._SYS_READY_STATE(           self,  Access.R,  0x40000000,  30,  signed=False)
+            self.GDRV_ON_STATE               =  self._GDRV_ON_STATE(             self,  Access.R,  0x80000000,  31,  signed=False)
 
     class _EVENTS(Register):
 
@@ -1564,10 +1564,10 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _UC_FAIL_EVENT(Field):
+        class _IO_CONTROLLER_EVENT(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("UC_FAIL_EVENT", parent, access, mask, shift, signed=signed)
+                super().__init__("IO_CONTROLLER_EVENT", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1599,17 +1599,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _RAMP_REFLR_EVENT(Field):
+        class _RAMP_REF_LR_EVENT(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("RAMP_REFLR_EVENT", parent, access, mask, shift, signed=signed)
+                super().__init__("RAMP_REF_LR_EVENT", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _RAMP_REFH_EVENT(Field):
+        class _RAMP_REF_H_EVENT(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("RAMP_REFH_EVENT", parent, access, mask, shift, signed=signed)
+                super().__init__("RAMP_REF_H_EVENT", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1669,17 +1669,17 @@ class _CHIP(RegisterGroup):
 
                 self.choice = None
 
-        class _CORE_OFF_EVENT(Field):
+        class _SYS_READY_EVENT(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("CORE_OFF_EVENT", parent, access, mask, shift, signed=signed)
+                super().__init__("SYS_READY_EVENT", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _CORE_ON_EVENT(Field):
+        class _GDRV_ON_EVENT(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("CORE_ON_EVENT", parent, access, mask, shift, signed=signed)
+                super().__init__("GDRV_ON_EVENT", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -1700,13 +1700,13 @@ class _CHIP(RegisterGroup):
             self.SHRT_FAIL_EVENT            =  self._SHRT_FAIL_EVENT(          self,  Access.RWC,  0x00001000,  12,  signed=False)
             self.OT_FAIL_EVENT              =  self._OT_FAIL_EVENT(            self,  Access.RWC,  0x00002000,  13,  signed=False)
             self.DIFF_ENC_FAIL_EVENT        =  self._DIFF_ENC_FAIL_EVENT(      self,  Access.RWC,  0x00004000,  14,  signed=False)
-            self.UC_FAIL_EVENT              =  self._UC_FAIL_EVENT(            self,  Access.RWC,  0x00008000,  15,  signed=False)
+            self.IO_CONTROLLER_EVENT        =  self._IO_CONTROLLER_EVENT(      self,  Access.RWC,  0x00008000,  15,  signed=False)
             self.RAMP_STALL_FAIL_EVENT      =  self._RAMP_STALL_FAIL_EVENT(    self,  Access.RWC,  0x00010000,  16,  signed=False)
             self.RAMP_TARGET_REACHED_EVENT  =  self._RAMP_TARGET_REACHED_EVENT(self,  Access.RWC,  0x00020000,  17,  signed=False)
             self.RAMP_VEL_REACHED_EVENT     =  self._RAMP_VEL_REACHED_EVENT(   self,  Access.RWC,  0x00040000,  18,  signed=False)
             self.RAMP_VZERO_EVENT           =  self._RAMP_VZERO_EVENT(         self,  Access.RWC,  0x00080000,  19,  signed=False)
-            self.RAMP_REFLR_EVENT           =  self._RAMP_REFLR_EVENT(         self,  Access.RWC,  0x00100000,  20,  signed=False)
-            self.RAMP_REFH_EVENT            =  self._RAMP_REFH_EVENT(          self,  Access.RWC,  0x00200000,  21,  signed=False)
+            self.RAMP_REF_LR_EVENT          =  self._RAMP_REF_LR_EVENT(        self,  Access.RWC,  0x00100000,  20,  signed=False)
+            self.RAMP_REF_H_EVENT           =  self._RAMP_REF_H_EVENT(         self,  Access.RWC,  0x00200000,  21,  signed=False)
             self.ABN_FAIL_EVENT             =  self._ABN_FAIL_EVENT(           self,  Access.RWC,  0x00400000,  22,  signed=False)
             self.HALL_FAIL_EVENT            =  self._HALL_FAIL_EVENT(          self,  Access.RWC,  0x00800000,  23,  signed=False)
             self.CURRENT_OVERLOAD_EVENT     =  self._CURRENT_OVERLOAD_EVENT(   self,  Access.RWC,  0x01000000,  24,  signed=False)
@@ -1715,8 +1715,8 @@ class _CHIP(RegisterGroup):
             self.VM_TEMP_CLIPPED_EVENT      =  self._VM_TEMP_CLIPPED_EVENT(    self,  Access.RWC,  0x08000000,  27,  signed=False)
             self.OV_VM_LIMIT_FAIL_EVENT     =  self._OV_VM_LIMIT_FAIL_EVENT(   self,  Access.RWC,  0x10000000,  28,  signed=False)
             self.OVERTEMP_FAIL_EVENT        =  self._OVERTEMP_FAIL_EVENT(      self,  Access.RWC,  0x20000000,  29,  signed=False)
-            self.CORE_OFF_EVENT             =  self._CORE_OFF_EVENT(           self,  Access.RWC,  0x40000000,  30,  signed=False)
-            self.CORE_ON_EVENT              =  self._CORE_ON_EVENT(            self,  Access.RWC,  0x80000000,  31,  signed=False)
+            self.SYS_READY_EVENT            =  self._SYS_READY_EVENT(          self,  Access.RWC,  0x40000000,  30,  signed=False)
+            self.GDRV_ON_EVENT              =  self._GDRV_ON_EVENT(            self,  Access.RWC,  0x80000000,  31,  signed=False)
 
     class _FAULTN_INT_MASK(Register):
 
@@ -1936,10 +1936,10 @@ class _CLK_CTRL(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.delay_135us  =  Option(0,  parent,  "delay_135us")
-                    self.delay_210us  =  Option(1,  parent,  "delay_210us")
-                    self.delay_360us  =  Option(2,  parent,  "delay_360us")
-                    self.delay_510us  =  Option(3,  parent,  "delay_510us")
+                    self.DELAY_135US  =  Option(0,  parent,  "DELAY_135US")
+                    self.DELAY_210US  =  Option(1,  parent,  "DELAY_210US")
+                    self.DELAY_360US  =  Option(2,  parent,  "DELAY_360US")
+                    self.DELAY_510US  =  Option(3,  parent,  "DELAY_510US")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("PLL_DEL_SEL", parent, access, mask, shift, signed=signed)
@@ -2902,10 +2902,10 @@ class _MCC_ADC(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.x1  =  Option(0,  parent,  "x1")
-                    self.x2  =  Option(1,  parent,  "x2")
-                    self.x3  =  Option(2,  parent,  "x3")
-                    self.x4  =  Option(3,  parent,  "x4")
+                    self.X1  =  Option(0,  parent,  "X1")
+                    self.X2  =  Option(1,  parent,  "X2")
+                    self.X3  =  Option(2,  parent,  "X3")
+                    self.X4  =  Option(3,  parent,  "X4")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("CSA_GAIN", parent, access, mask, shift, signed=signed)
@@ -2919,24 +2919,24 @@ class _MCC_ADC(RegisterGroup):
 
                 self.choice = None
 
-        class _DYN_GAIN_EN_1x33(Field):
+        class _DYN_GAIN_ENA_2X(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_EN_1x33", parent, access, mask, shift, signed=signed)
+                super().__init__("DYN_GAIN_ENA_2X", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _DYN_GAIN_EN_2x(Field):
+        class _DYN_GAIN_ENA_3X(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_EN_2x", parent, access, mask, shift, signed=signed)
+                super().__init__("DYN_GAIN_ENA_3X", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _DYN_GAIN_EN_4x(Field):
+        class _DYN_GAIN_EN_4X(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_EN_4x", parent, access, mask, shift, signed=signed)
+                super().__init__("DYN_GAIN_EN_4X", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -2949,12 +2949,12 @@ class _MCC_ADC(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("CSA_GAIN", parent, access, address, signed)
-            self.CSA_GAIN          =  self._CSA_GAIN(        self,  Access.RW,  0x00000003,  0,  signed=False)
-            self.DYN_GAIN_ACT      =  self._DYN_GAIN_ACT(    self,  Access.R,   0x0000000C,  2,  signed=True)
-            self.DYN_GAIN_EN_1x33  =  self._DYN_GAIN_EN_1x33(self,  Access.RW,  0x00000010,  4,  signed=False)
-            self.DYN_GAIN_EN_2x    =  self._DYN_GAIN_EN_2x(  self,  Access.RW,  0x00000020,  5,  signed=False)
-            self.DYN_GAIN_EN_4x    =  self._DYN_GAIN_EN_4x(  self,  Access.RW,  0x00000040,  6,  signed=False)
-            self.DYN_GAIN_HYST     =  self._DYN_GAIN_HYST(   self,  Access.RW,  0x0000FF00,  8,  signed=False)
+            self.CSA_GAIN         =  self._CSA_GAIN(       self,  Access.RW,  0x00000003,  0,  signed=False)
+            self.DYN_GAIN_ACT     =  self._DYN_GAIN_ACT(   self,  Access.R,   0x0000000C,  2,  signed=False)
+            self.DYN_GAIN_ENA_2X  =  self._DYN_GAIN_ENA_2X(self,  Access.RW,  0x00000010,  4,  signed=False)
+            self.DYN_GAIN_ENA_3X  =  self._DYN_GAIN_ENA_3X(self,  Access.RW,  0x00000020,  5,  signed=False)
+            self.DYN_GAIN_EN_4X   =  self._DYN_GAIN_EN_4X( self,  Access.RW,  0x00000040,  6,  signed=False)
+            self.DYN_GAIN_HYST    =  self._DYN_GAIN_HYST(  self,  Access.RW,  0x0000FF00,  8,  signed=False)
 
     class _EVENTS(Register):
 
@@ -3001,39 +3001,39 @@ class _MCC_ADC(RegisterGroup):
             self.TEMP_INT_LIMIT_STATUS   =  self._TEMP_INT_LIMIT_STATUS( self,  Access.R,    0x00000020,  5,  signed=False)
             self.CURRENT_OVERLAD_STATUS  =  self._CURRENT_OVERLAD_STATUS(self,  Access.R,    0x00000040,  6,  signed=False)
 
-    class _DYN_GAIN_LIMITS_4x_2x(Register):
+    class _DYN_GAIN_LIMITS_4X_3X(Register):
 
-        class _DYN_GAIN_LIMIT_2x(Field):
+        class _DYN_GAIN_LIMIT_3X(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_LIMIT_2x", parent, access, mask, shift, signed=signed)
+                super().__init__("DYN_GAIN_LIMIT_3X", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _DYN_GAIN_LIMIT_4x(Field):
+        class _DYN_GAIN_LIMIT_4X(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_LIMIT_4x", parent, access, mask, shift, signed=signed)
-
-                self.choice = None
-
-        def __init__(self, parent, access, address, signed):
-            super().__init__("DYN_GAIN_LIMITS_4x_2x", parent, access, address, signed)
-            self.DYN_GAIN_LIMIT_2x  =  self._DYN_GAIN_LIMIT_2x(self,  Access.RW,  0x0000FFFF,  0,   signed=False)
-            self.DYN_GAIN_LIMIT_4x  =  self._DYN_GAIN_LIMIT_4x(self,  Access.RW,  0xFFFF0000,  16,  signed=False)
-
-    class _DYN_GAIN_LIMIT_1x33(Register):
-
-        class _DYN_GAIN_LIMIT_1x33(Field):
-
-            def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("DYN_GAIN_LIMIT_1x33", parent, access, mask, shift, signed=signed)
+                super().__init__("DYN_GAIN_LIMIT_4X", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
         def __init__(self, parent, access, address, signed):
-            super().__init__("DYN_GAIN_LIMIT_1x33", parent, access, address, signed)
-            self.DYN_GAIN_LIMIT_1x33  =  self._DYN_GAIN_LIMIT_1x33(self,  Access.RW,  0x0000FFFF,  0,  signed=False)
+            super().__init__("DYN_GAIN_LIMITS_4X_3X", parent, access, address, signed)
+            self.DYN_GAIN_LIMIT_3X  =  self._DYN_GAIN_LIMIT_3X(self,  Access.RW,  0x0000FFFF,  0,   signed=False)
+            self.DYN_GAIN_LIMIT_4X  =  self._DYN_GAIN_LIMIT_4X(self,  Access.RW,  0xFFFF0000,  16,  signed=False)
+
+    class _DYN_GAIN_LIMIT_2X(Register):
+
+        class _DYN_GAIN_LIMIT_2X(Field):
+
+            def __init__(self, parent, access, mask, shift, signed):
+                super().__init__("DYN_GAIN_LIMIT_2X", parent, access, mask, shift, signed=signed)
+
+                self.choice = None
+
+        def __init__(self, parent, access, address, signed):
+            super().__init__("DYN_GAIN_LIMIT_2X", parent, access, address, signed)
+            self.DYN_GAIN_LIMIT_2X  =  self._DYN_GAIN_LIMIT_2X(self,  Access.RW,  0x0000FFFF,  0,  signed=False)
 
     class _TEMP_LIMITS(Register):
 
@@ -3076,8 +3076,8 @@ class _MCC_ADC(RegisterGroup):
         self.IV                     =  self._IV(                   self,  Access.R,    0x00C2,  True)
         self.CSA_GAIN               =  self._CSA_GAIN(             self,  Access.RW,   0x00C3,  False)
         self.EVENTS                 =  self._EVENTS(               self,  Access.RWC,  0x00C4,  False)
-        self.DYN_GAIN_LIMITS_4x_2x  =  self._DYN_GAIN_LIMITS_4x_2x(self,  Access.RW,   0x00C5,  False)
-        self.DYN_GAIN_LIMIT_1x33    =  self._DYN_GAIN_LIMIT_1x33(  self,  Access.RW,   0x00C6,  False)
+        self.DYN_GAIN_LIMITS_4X_3X  =  self._DYN_GAIN_LIMITS_4X_3X(self,  Access.RW,   0x00C5,  False)
+        self.DYN_GAIN_LIMIT_2X      =  self._DYN_GAIN_LIMIT_2X(    self,  Access.RW,   0x00C6,  False)
         self.TEMP_LIMITS            =  self._TEMP_LIMITS(          self,  Access.RW,   0x00C7,  False)
         self.CURRENT_OVERLOAD       =  self._CURRENT_OVERLOAD(     self,  Access.RW,   0x00C8,  False)
 
@@ -3221,10 +3221,10 @@ class _MCC_CONFIG(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self._100_V_uS  =  Option(0,  parent,  "_100_V_uS")
-                    self._200_V_uS  =  Option(1,  parent,  "_200_V_uS")
-                    self._400_V_us  =  Option(2,  parent,  "_400_V_us")
-                    self.NO_LIMIT   =  Option(3,  parent,  "NO_LIMIT")
+                    self.SLEWRATE_100_V_PER_US  =  Option(0,  parent,  "SLEWRATE_100_V_PER_US")
+                    self.SLEWRATE_200_V_PER_US  =  Option(1,  parent,  "SLEWRATE_200_V_PER_US")
+                    self.SLEWRATE_400_V_PER_US  =  Option(2,  parent,  "SLEWRATE_400_V_PER_US")
+                    self.NO_LIMIT               =  Option(3,  parent,  "NO_LIMIT")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("SLEW_RATE", parent, access, mask, shift, signed=signed)
@@ -3236,10 +3236,10 @@ class _MCC_CONFIG(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self._170mOhm  =  Option(0,  parent,  "_170mOhm")
-                    self._130mOhm  =  Option(1,  parent,  "_130mOhm")
-                    self._90_mOhm  =  Option(2,  parent,  "_90_mOhm")
-                    self._50_mOhm  =  Option(3,  parent,  "_50_mOhm")
+                    self.RES_200_MOHM  =  Option(0,  parent,  "RES_200_MOHM")
+                    self.RES_112_MOHM  =  Option(1,  parent,  "RES_112_MOHM")
+                    self.RES_78_MOHM   =  Option(2,  parent,  "RES_78_MOHM")
+                    self.RES_50_MOHM   =  Option(3,  parent,  "RES_50_MOHM")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("LS_RES_ON", parent, access, mask, shift, signed=signed)
@@ -3277,10 +3277,10 @@ class _MCC_CONFIG(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self._300_ns   =  Option(0,  parent,  "_300_ns")
-                    self._600_ns   =  Option(1,  parent,  "_600_ns")
-                    self._1200_ns  =  Option(2,  parent,  "_1200_ns")
-                    self._2400_us  =  Option(3,  parent,  "_2400_us")
+                    self.DEGLITCH_300_NS   =  Option(0,  parent,  "DEGLITCH_300_NS")
+                    self.DEGLITCH_600_NS   =  Option(1,  parent,  "DEGLITCH_600_NS")
+                    self.DEGLITCH_1200_NS  =  Option(2,  parent,  "DEGLITCH_1200_NS")
+                    self.DEGLITCH_2400_NS  =  Option(3,  parent,  "DEGLITCH_2400_NS")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("OCP_DEGLITCH", parent, access, mask, shift, signed=signed)
@@ -3758,13 +3758,6 @@ class _FOC(RegisterGroup):
 
                 self.choice = None
 
-        class _VEL_SMPL(Field):
-
-            def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("VEL_SMPL", parent, access, mask, shift, signed=signed)
-
-                self.choice = None
-
         def __init__(self, parent, access, address, signed):
             super().__init__("PID_CONFIG", parent, access, address, signed)
             self.KEEP_POS_TARGET  =  self._KEEP_POS_TARGET(self,  Access.RW,  0x00000001,  0,   signed=False)
@@ -3777,7 +3770,6 @@ class _FOC(RegisterGroup):
             self.POSITION_NORM_I  =  self._POSITION_NORM_I(self,  Access.RW,  0x00000C00,  10,  signed=False)
             self.VEL_SCALE        =  self._VEL_SCALE(      self,  Access.RW,  0x0000F000,  12,  signed=False)
             self.POS_SMPL         =  self._POS_SMPL(       self,  Access.RW,  0x007F0000,  16,  signed=False)
-            self.VEL_SMPL         =  self._VEL_SMPL(       self,  Access.RW,  0x7F000000,  24,  signed=False)
 
     class _PID_U_S_MAX(Register):
 
@@ -4881,28 +4873,28 @@ class _RAMPER(RegisterGroup):
 
     class _SWITCH_MODE(Register):
 
-        class _STOP_REFL_EN(Field):
+        class _STOP_REF_L_EN(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFL_EN", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_L_EN", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _STOP_REFR_EN(Field):
+        class _STOP_REF_R_EN(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFR_EN", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_R_EN", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _STOP_REFH_EN(Field):
+        class _STOP_REF_H_EN(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFH_EN", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_H_EN", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _STOP_REFL_POL(Field):
+        class _STOP_REF_L_POL(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
@@ -4911,11 +4903,11 @@ class _RAMPER(RegisterGroup):
                     self.INVERTED      =  Option(1,  parent,  "INVERTED")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFL_POL", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_L_POL", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _STOP_REFR_POL(Field):
+        class _STOP_REF_R_POL(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
@@ -4924,11 +4916,11 @@ class _RAMPER(RegisterGroup):
                     self.INVERTED      =  Option(1,  parent,  "INVERTED")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFR_POL", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_R_POL", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _STOP_REFH_POL(Field):
+        class _STOP_REF_H_POL(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
@@ -4937,11 +4929,11 @@ class _RAMPER(RegisterGroup):
                     self.INVERTED      =  Option(1,  parent,  "INVERTED")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STOP_REFH_POL", parent, access, mask, shift, signed=signed)
+                super().__init__("STOP_REF_H_POL", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _SWAP_RAMP_REFLR(Field):
+        class _SWAP_RAMP_REF_LR(Field):
 
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
@@ -4950,49 +4942,49 @@ class _RAMPER(RegisterGroup):
                     self.SWAPPED      =  Option(1,  parent,  "SWAPPED")
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("SWAP_RAMP_REFLR", parent, access, mask, shift, signed=signed)
+                super().__init__("SWAP_RAMP_REF_LR", parent, access, mask, shift, signed=signed)
 
                 self.choice = self._Choice(self)
 
-        class _LATCH_REFL_ACTIVE(Field):
+        class _LATCH_REF_L_ACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFL_ACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_L_ACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFL_INACTIVE(Field):
+        class _LATCH_REF_L_INACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFL_INACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_L_INACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFR_ACTIVE(Field):
+        class _LATCH_REF_R_ACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFR_ACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_R_ACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFR_INACTIVE(Field):
+        class _LATCH_REF_R_INACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFR_INACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_R_INACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFH_ACTIVE(Field):
+        class _LATCH_REF_H_ACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFH_ACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_H_ACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFH_INACTIVE(Field):
+        class _LATCH_REF_H_INACTIVE(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFH_INACTIVE", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_H_INACTIVE", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -5058,19 +5050,19 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("SWITCH_MODE", parent, access, address, signed)
-            self.STOP_REFL_EN           =  self._STOP_REFL_EN(         self,  Access.RW,  0x00000001,  0,   signed=False)
-            self.STOP_REFR_EN           =  self._STOP_REFR_EN(         self,  Access.RW,  0x00000002,  1,   signed=False)
-            self.STOP_REFH_EN           =  self._STOP_REFH_EN(         self,  Access.RW,  0x00000004,  2,   signed=False)
-            self.STOP_REFL_POL          =  self._STOP_REFL_POL(        self,  Access.RW,  0x00000008,  3,   signed=False)
-            self.STOP_REFR_POL          =  self._STOP_REFR_POL(        self,  Access.RW,  0x00000010,  4,   signed=False)
-            self.STOP_REFH_POL          =  self._STOP_REFH_POL(        self,  Access.RW,  0x00000020,  5,   signed=False)
-            self.SWAP_RAMP_REFLR        =  self._SWAP_RAMP_REFLR(      self,  Access.RW,  0x00000040,  6,   signed=False)
-            self.LATCH_REFL_ACTIVE      =  self._LATCH_REFL_ACTIVE(    self,  Access.RW,  0x00000080,  7,   signed=False)
-            self.LATCH_REFL_INACTIVE    =  self._LATCH_REFL_INACTIVE(  self,  Access.RW,  0x00000100,  8,   signed=False)
-            self.LATCH_REFR_ACTIVE      =  self._LATCH_REFR_ACTIVE(    self,  Access.RW,  0x00000200,  9,   signed=False)
-            self.LATCH_REFR_INACTIVE    =  self._LATCH_REFR_INACTIVE(  self,  Access.RW,  0x00000400,  10,  signed=False)
-            self.LATCH_REFH_ACTIVE      =  self._LATCH_REFH_ACTIVE(    self,  Access.RW,  0x00000800,  11,  signed=False)
-            self.LATCH_REFH_INACTIVE    =  self._LATCH_REFH_INACTIVE(  self,  Access.RW,  0x00001000,  12,  signed=False)
+            self.STOP_REF_L_EN          =  self._STOP_REF_L_EN(        self,  Access.RW,  0x00000001,  0,   signed=False)
+            self.STOP_REF_R_EN          =  self._STOP_REF_R_EN(        self,  Access.RW,  0x00000002,  1,   signed=False)
+            self.STOP_REF_H_EN          =  self._STOP_REF_H_EN(        self,  Access.RW,  0x00000004,  2,   signed=False)
+            self.STOP_REF_L_POL         =  self._STOP_REF_L_POL(       self,  Access.RW,  0x00000008,  3,   signed=False)
+            self.STOP_REF_R_POL         =  self._STOP_REF_R_POL(       self,  Access.RW,  0x00000010,  4,   signed=False)
+            self.STOP_REF_H_POL         =  self._STOP_REF_H_POL(       self,  Access.RW,  0x00000020,  5,   signed=False)
+            self.SWAP_RAMP_REF_LR       =  self._SWAP_RAMP_REF_LR(     self,  Access.RW,  0x00000040,  6,   signed=False)
+            self.LATCH_REF_L_ACTIVE     =  self._LATCH_REF_L_ACTIVE(   self,  Access.RW,  0x00000080,  7,   signed=False)
+            self.LATCH_REF_L_INACTIVE   =  self._LATCH_REF_L_INACTIVE( self,  Access.RW,  0x00000100,  8,   signed=False)
+            self.LATCH_REF_R_ACTIVE     =  self._LATCH_REF_R_ACTIVE(   self,  Access.RW,  0x00000200,  9,   signed=False)
+            self.LATCH_REF_R_INACTIVE   =  self._LATCH_REF_R_INACTIVE( self,  Access.RW,  0x00000400,  10,  signed=False)
+            self.LATCH_REF_H_ACTIVE     =  self._LATCH_REF_H_ACTIVE(   self,  Access.RW,  0x00000800,  11,  signed=False)
+            self.LATCH_REF_H_INACTIVE   =  self._LATCH_REF_H_INACTIVE( self,  Access.RW,  0x00001000,  12,  signed=False)
             self.LATCH_ENCODER_EN       =  self._LATCH_ENCODER_EN(     self,  Access.RW,  0x00002000,  13,  signed=False)
             self.STALL_STOP_EN          =  self._STALL_STOP_EN(        self,  Access.RW,  0x00004000,  14,  signed=False)
             self.SOFTSTOP_EN            =  self._SOFTSTOP_EN(          self,  Access.RW,  0x00008000,  15,  signed=False)
@@ -5253,7 +5245,7 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("ACCELERATION", parent, access, address, signed)
-            self.ACCELERATION  =  self._ACCELERATION(self,  Access.R,  0x00FFFFFF,  0,  signed=False)
+            self.ACCELERATION  =  self._ACCELERATION(self,  Access.R,  0x00FFFFFF,  0,  signed=True)
 
     class _VELOCITY(Register):
 
@@ -5266,7 +5258,7 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("VELOCITY", parent, access, address, signed)
-            self.VELOCITY  =  self._VELOCITY(self,  Access.R,  0x0FFFFFFF,  0,  signed=False)
+            self.VELOCITY  =  self._VELOCITY(self,  Access.R,  0x0FFFFFFF,  0,  signed=True)
 
     class _POSITION(Register):
 
@@ -5279,7 +5271,7 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("POSITION", parent, access, address, signed)
-            self.POSITION  =  self._POSITION(self,  Access.RW,  0xFFFFFFFF,  0,  signed=False)
+            self.POSITION  =  self._POSITION(self,  Access.RW,  0xFFFFFFFF,  0,  signed=True)
 
     class _POSITION_LATCH(Register):
 
@@ -5292,7 +5284,7 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("POSITION_LATCH", parent, access, address, signed)
-            self.POSITION_LATCH  =  self._POSITION_LATCH(self,  Access.R,  0xFFFFFFFF,  0,  signed=False)
+            self.POSITION_LATCH  =  self._POSITION_LATCH(self,  Access.R,  0xFFFFFFFF,  0,  signed=True)
 
     class _POSITION_ACTUAL_LATCH(Register):
 
@@ -5305,49 +5297,49 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("POSITION_ACTUAL_LATCH", parent, access, address, signed)
-            self.POSITION_ACTUAL_LATCH  =  self._POSITION_ACTUAL_LATCH(self,  Access.R,  0xFFFFFFFF,  0,  signed=False)
+            self.POSITION_ACTUAL_LATCH  =  self._POSITION_ACTUAL_LATCH(self,  Access.R,  0xFFFFFFFF,  0,  signed=True)
 
     class _STATUS(Register):
 
-        class _STATUS_RAMP_REFL(Field):
+        class _STATUS_RAMP_REF_L(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STATUS_RAMP_REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("STATUS_RAMP_REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _STATUS_RAMP_REFR(Field):
+        class _STATUS_RAMP_REF_R(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STATUS_RAMP_REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("STATUS_RAMP_REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _STATUS_RAMP_REFH(Field):
+        class _STATUS_RAMP_REF_H(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("STATUS_RAMP_REFH", parent, access, mask, shift, signed=signed)
+                super().__init__("STATUS_RAMP_REF_H", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _EVENT_REFL(Field):
+        class _EVENT_REF_L(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("EVENT_REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("EVENT_REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _EVENT_REFR(Field):
+        class _EVENT_REF_R(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("EVENT_REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("EVENT_REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _EVENT_REFH(Field):
+        class _EVENT_REF_H(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("EVENT_REFH", parent, access, mask, shift, signed=signed)
+                super().__init__("EVENT_REF_H", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -5395,12 +5387,12 @@ class _RAMPER(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("STATUS", parent, access, address, signed)
-            self.STATUS_RAMP_REFL   =  self._STATUS_RAMP_REFL( self,  Access.R,  0x00000001,  0,   signed=False)
-            self.STATUS_RAMP_REFR   =  self._STATUS_RAMP_REFR( self,  Access.R,  0x00000002,  1,   signed=False)
-            self.STATUS_RAMP_REFH   =  self._STATUS_RAMP_REFH( self,  Access.R,  0x00000004,  2,   signed=False)
-            self.EVENT_REFL         =  self._EVENT_REFL(       self,  Access.R,  0x00000040,  6,   signed=False)
-            self.EVENT_REFR         =  self._EVENT_REFR(       self,  Access.R,  0x00000080,  7,   signed=False)
-            self.EVENT_REFH         =  self._EVENT_REFH(       self,  Access.R,  0x00000100,  8,   signed=False)
+            self.STATUS_RAMP_REF_L  =  self._STATUS_RAMP_REF_L(self,  Access.R,  0x00000001,  0,   signed=False)
+            self.STATUS_RAMP_REF_R  =  self._STATUS_RAMP_REF_R(self,  Access.R,  0x00000002,  1,   signed=False)
+            self.STATUS_RAMP_REF_H  =  self._STATUS_RAMP_REF_H(self,  Access.R,  0x00000004,  2,   signed=False)
+            self.EVENT_REF_L        =  self._EVENT_REF_L(      self,  Access.R,  0x00000040,  6,   signed=False)
+            self.EVENT_REF_R        =  self._EVENT_REF_R(      self,  Access.R,  0x00000080,  7,   signed=False)
+            self.EVENT_REF_H        =  self._EVENT_REF_H(      self,  Access.R,  0x00000100,  8,   signed=False)
             self.VELOCITY_REACHED   =  self._VELOCITY_REACHED( self,  Access.R,  0x00000800,  11,  signed=False)
             self.POSITION_REACHED   =  self._POSITION_REACHED( self,  Access.R,  0x00001000,  12,  signed=False)
             self.V_ZERO             =  self._V_ZERO(           self,  Access.R,  0x00002000,  13,  signed=False)
@@ -5431,24 +5423,24 @@ class _RAMPER(RegisterGroup):
 
                 self.choice = None
 
-        class _LATCH_REFH(Field):
+        class _LATCH_REF_H(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFH", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_H", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFL(Field):
+        class _LATCH_REF_L(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFL", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_L", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
-        class _LATCH_REFR(Field):
+        class _LATCH_REF_R(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("LATCH_REFR", parent, access, mask, shift, signed=signed)
+                super().__init__("LATCH_REF_R", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -5457,9 +5449,9 @@ class _RAMPER(RegisterGroup):
             self.POS_REACHED  =  self._POS_REACHED(self,  Access.RWC,  0x00000001,  0,  signed=False)
             self.STOP_STALL   =  self._STOP_STALL( self,  Access.RWC,  0x00000002,  1,  signed=False)
             self.SECOND_MOVE  =  self._SECOND_MOVE(self,  Access.RWC,  0x00000004,  2,  signed=False)
-            self.LATCH_REFH   =  self._LATCH_REFH( self,  Access.RWC,  0x00000008,  3,  signed=False)
-            self.LATCH_REFL   =  self._LATCH_REFL( self,  Access.RWC,  0x00000010,  4,  signed=False)
-            self.LATCH_REFR   =  self._LATCH_REFR( self,  Access.RWC,  0x00000020,  5,  signed=False)
+            self.LATCH_REF_H  =  self._LATCH_REF_H(self,  Access.RWC,  0x00000008,  3,  signed=False)
+            self.LATCH_REF_L  =  self._LATCH_REF_L(self,  Access.RWC,  0x00000010,  4,  signed=False)
+            self.LATCH_REF_R  =  self._LATCH_REF_R(self,  Access.RWC,  0x00000020,  5,  signed=False)
 
     def __init__(self, channel, block, width):
         super().__init__("RAMPER", channel, block, width)
@@ -5477,11 +5469,11 @@ class _RAMPER(RegisterGroup):
         self.V2                     =  self._V2(                   self,  Access.RW,   0x01CC,  False)
         self.V_STOP                 =  self._V_STOP(               self,  Access.RW,   0x01CD,  False)
         self.V_MAX                  =  self._V_MAX(                self,  Access.RW,   0x01CE,  False)
-        self.ACCELERATION           =  self._ACCELERATION(         self,  Access.R,    0x01CF,  False)
-        self.VELOCITY               =  self._VELOCITY(             self,  Access.R,    0x01D0,  False)
-        self.POSITION               =  self._POSITION(             self,  Access.RW,   0x01D1,  False)
-        self.POSITION_LATCH         =  self._POSITION_LATCH(       self,  Access.R,    0x01D2,  False)
-        self.POSITION_ACTUAL_LATCH  =  self._POSITION_ACTUAL_LATCH(self,  Access.R,    0x01D3,  False)
+        self.ACCELERATION           =  self._ACCELERATION(         self,  Access.R,    0x01CF,  True)
+        self.VELOCITY               =  self._VELOCITY(             self,  Access.R,    0x01D0,  True)
+        self.POSITION               =  self._POSITION(             self,  Access.RW,   0x01D1,  True)
+        self.POSITION_LATCH         =  self._POSITION_LATCH(       self,  Access.R,    0x01D2,  True)
+        self.POSITION_ACTUAL_LATCH  =  self._POSITION_ACTUAL_LATCH(self,  Access.R,    0x01D3,  True)
         self.STATUS                 =  self._STATUS(               self,  Access.R,    0x01D4,  False)
         self.EVENTS                 =  self._EVENTS(               self,  Access.RWC,  0x01D5,  False)
 
@@ -5552,10 +5544,10 @@ class _FEEDBACK(RegisterGroup):
 
     class _CONF_CH_A(Register):
 
-        class _PPR_INV_A(Field):
+        class _CPR_INV_A(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PPR_INV_A", parent, access, mask, shift, signed=signed)
+                super().__init__("CPR_INV_A", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -5565,9 +5557,9 @@ class _FEEDBACK(RegisterGroup):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
                     self.ABN_1        =  Option(0,  parent,  "ABN_1")
-                    self.ABN_1_COUNT  =  Option(1,  parent,  "ABN_1_COUNT")
+                    self.ABN_1_FREE   =  Option(1,  parent,  "ABN_1_FREE")
                     self.ABN_2        =  Option(2,  parent,  "ABN_2")
-                    self.ABN_2_COUNT  =  Option(3,  parent,  "ABN_2_COUNT")
+                    self.ABN_2_FREE   =  Option(3,  parent,  "ABN_2_FREE")
                     self.ANALOG_HALL  =  Option(4,  parent,  "ANALOG_HALL")
                     self.HALL         =  Option(5,  parent,  "HALL")
                     self.HALL_COUNT   =  Option(6,  parent,  "HALL_COUNT")
@@ -5581,15 +5573,15 @@ class _FEEDBACK(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("CONF_CH_A", parent, access, address, signed)
-            self.PPR_INV_A  =  self._PPR_INV_A(self,  Access.RW,  0x00FFFFFF,  0,   signed=False)
+            self.CPR_INV_A  =  self._CPR_INV_A(self,  Access.RW,  0x00FFFFFF,  0,   signed=False)
             self.SRC_SEL_A  =  self._SRC_SEL_A(self,  Access.RW,  0x0F000000,  24,  signed=False)
 
     class _CONF_CH_B(Register):
 
-        class _PPR_INV_B(Field):
+        class _CPR_INV_B(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PPR_INV_B", parent, access, mask, shift, signed=signed)
+                super().__init__("CPR_INV_B", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -5599,9 +5591,9 @@ class _FEEDBACK(RegisterGroup):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
                     self.ABN_1        =  Option(0,  parent,  "ABN_1")
-                    self.ABN_1_COUNT  =  Option(1,  parent,  "ABN_1_COUNT")
+                    self.ABN_1_FREE   =  Option(1,  parent,  "ABN_1_FREE")
                     self.ABN_2        =  Option(2,  parent,  "ABN_2")
-                    self.ABN_2_COUNT  =  Option(3,  parent,  "ABN_2_COUNT")
+                    self.ABN_2_FREE   =  Option(3,  parent,  "ABN_2_FREE")
                     self.ANALOG_HALL  =  Option(4,  parent,  "ANALOG_HALL")
                     self.HALL         =  Option(5,  parent,  "HALL")
                     self.HALL_COUNT   =  Option(6,  parent,  "HALL_COUNT")
@@ -5615,7 +5607,7 @@ class _FEEDBACK(RegisterGroup):
 
         def __init__(self, parent, access, address, signed):
             super().__init__("CONF_CH_B", parent, access, address, signed)
-            self.PPR_INV_B  =  self._PPR_INV_B(self,  Access.RW,  0x00FFFFFF,  0,   signed=False)
+            self.CPR_INV_B  =  self._CPR_INV_B(self,  Access.RW,  0x00FFFFFF,  0,   signed=False)
             self.SRC_SEL_B  =  self._SRC_SEL_B(self,  Access.RW,  0x0F000000,  24,  signed=False)
 
     class _PHI_E_OFFSET(Register):
@@ -5708,7 +5700,7 @@ class _FEEDBACK(RegisterGroup):
             self.LOOKUP_GAIN_A  =  self._LOOKUP_GAIN_A(self,  Access.RW,  0x00000700,  8,   signed=False)
             self.LOOKUP_GAIN_B  =  self._LOOKUP_GAIN_B(self,  Access.RW,  0x00007000,  12,  signed=False)
             self.ADDR           =  self._ADDR(         self,  Access.RW,  0x00FF0000,  16,  signed=False)
-            self.RDATA          =  self._RDATA(        self,  Access.R,   0xFF000000,  24,  signed=False)
+            self.RDATA          =  self._RDATA(        self,  Access.R,   0xFF000000,  24,  signed=True)
 
     class _V_METER(Register):
 
@@ -5773,7 +5765,7 @@ class _FEEDBACK(RegisterGroup):
             super().__init__("SV_METER_FILTER", parent, access, address, signed)
             self.FILTER_WIDTH  =  self._FILTER_WIDTH(self,  Access.RW,  0x00000007,  0,  signed=False)
 
-    class _CONVERTED_DATA(Register):
+    class _PHI_CONVERTED(Register):
 
         class _PHI_CONVERTED_A(Field):
 
@@ -5790,7 +5782,7 @@ class _FEEDBACK(RegisterGroup):
                 self.choice = None
 
         def __init__(self, parent, access, address, signed):
-            super().__init__("CONVERTED_DATA", parent, access, address, signed)
+            super().__init__("PHI_CONVERTED", parent, access, address, signed)
             self.PHI_CONVERTED_A  =  self._PHI_CONVERTED_A(self,  Access.R,  0x0000FFFF,  0,   signed=False)
             self.PHI_CONVERTED_B  =  self._PHI_CONVERTED_B(self,  Access.R,  0xFFFF0000,  16,  signed=False)
 
@@ -5803,17 +5795,17 @@ class _FEEDBACK(RegisterGroup):
 
                 self.choice = None
 
-        class _PHI_EXPLT_A(Field):
+        class _PHI_EXPLT_AB(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PHI_EXPLT_A", parent, access, mask, shift, signed=signed)
+                super().__init__("PHI_EXPLT_AB", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
         def __init__(self, parent, access, address, signed):
             super().__init__("CH_A", parent, access, address, signed)
             self.PHI_LOOKUP_A  =  self._PHI_LOOKUP_A(self,  Access.R,  0x0000FFFF,  0,   signed=False)
-            self.PHI_EXPLT_A   =  self._PHI_EXPLT_A( self,  Access.R,  0xFFFF0000,  16,  signed=False)
+            self.PHI_EXPLT_AB  =  self._PHI_EXPLT_AB(self,  Access.R,  0xFFFF0000,  16,  signed=False)
 
     class _CH_B(Register):
 
@@ -5991,7 +5983,7 @@ class _FEEDBACK(RegisterGroup):
             super().__init__("PHI_E", parent, access, address, signed)
             self.PHI_E_FOC  =  self._PHI_E_FOC(self,  Access.R,  0x0000FFFF,  0,  signed=False)
 
-    class _PHI_DIF_LIMIT(Register):
+    class _PHI_DIFF_LIMIT(Register):
 
         class _PHI_DIFF_LIMIT(Field):
 
@@ -6001,7 +5993,7 @@ class _FEEDBACK(RegisterGroup):
                 self.choice = None
 
         def __init__(self, parent, access, address, signed):
-            super().__init__("PHI_DIF_LIMIT", parent, access, address, signed)
+            super().__init__("PHI_DIFF_LIMIT", parent, access, address, signed)
             self.PHI_DIFF_LIMIT  =  self._PHI_DIFF_LIMIT(self,  Access.RW,  0x0000FFFF,  0,  signed=False)
 
     def __init__(self, channel, block, width):
@@ -6013,7 +6005,7 @@ class _FEEDBACK(RegisterGroup):
         self.V_METER          =  self._V_METER(        self,  Access.RW,  0x0244,  False)
         self.SV_METER         =  self._SV_METER(       self,  Access.RW,  0x0245,  False)
         self.SV_METER_FILTER  =  self._SV_METER_FILTER(self,  Access.RW,  0x0246,  False)
-        self.CONVERTED_DATA   =  self._CONVERTED_DATA( self,  Access.R,   0x0247,  False)
+        self.PHI_CONVERTED    =  self._PHI_CONVERTED(  self,  Access.R,   0x0247,  False)
         self.CH_A             =  self._CH_A(           self,  Access.R,   0x0248,  False)
         self.CH_B             =  self._CH_B(           self,  Access.R,   0x0249,  False)
         self.VELOCITY_SCALED  =  self._VELOCITY_SCALED(self,  Access.R,   0x024A,  True)
@@ -6024,7 +6016,7 @@ class _FEEDBACK(RegisterGroup):
         self.VELOCITY_EXT     =  self._VELOCITY_EXT(   self,  Access.RW,  0x024F,  True)
         self.OUTPUT_CONF      =  self._OUTPUT_CONF(    self,  Access.RW,  0x0250,  False)
         self.PHI_E            =  self._PHI_E(          self,  Access.R,   0x0251,  False)
-        self.PHI_DIF_LIMIT    =  self._PHI_DIF_LIMIT(  self,  Access.RW,  0x0252,  False)
+        self.PHI_DIFF_LIMIT   =  self._PHI_DIFF_LIMIT( self,  Access.RW,  0x0252,  False)
 
 class _ABN(RegisterGroup):
 
@@ -6063,10 +6055,10 @@ class _ABN(RegisterGroup):
 
                 self.choice = None
 
-        class _PPR(Field):
+        class _CPR(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PPR", parent, access, mask, shift, signed=signed)
+                super().__init__("CPR", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -6075,7 +6067,7 @@ class _ABN(RegisterGroup):
             self.COMBINED_N  =  self._COMBINED_N(self,  Access.RW,  0x00000001,  0,  signed=False)
             self.CLN         =  self._CLN(       self,  Access.RW,  0x00000002,  1,  signed=False)
             self.INV_DIR     =  self._INV_DIR(   self,  Access.RW,  0x00000008,  3,  signed=False)
-            self.PPR         =  self._PPR(       self,  Access.RW,  0xFFFFFF00,  8,  signed=False)
+            self.CPR         =  self._CPR(       self,  Access.RW,  0xFFFFFF00,  8,  signed=False)
 
     class _COUNT(Register):
 
@@ -6182,10 +6174,10 @@ class _ABN2(RegisterGroup):
 
                 self.choice = None
 
-        class _PPR(Field):
+        class _CPR(Field):
 
             def __init__(self, parent, access, mask, shift, signed):
-                super().__init__("PPR", parent, access, mask, shift, signed=signed)
+                super().__init__("CPR", parent, access, mask, shift, signed=signed)
 
                 self.choice = None
 
@@ -6194,7 +6186,7 @@ class _ABN2(RegisterGroup):
             self.COMBINED_N  =  self._COMBINED_N(self,  Access.RW,  0x00000001,  0,  signed=False)
             self.CLN         =  self._CLN(       self,  Access.RW,  0x00000002,  1,  signed=False)
             self.INV_DIR     =  self._INV_DIR(   self,  Access.RW,  0x00000008,  3,  signed=False)
-            self.PPR         =  self._PPR(       self,  Access.RW,  0xFFFFFF00,  8,  signed=False)
+            self.CPR         =  self._CPR(       self,  Access.RW,  0xFFFFFF00,  8,  signed=False)
 
     class _COUNT(Register):
 
@@ -6266,24 +6258,44 @@ class _ABN2(RegisterGroup):
 
 class _HALL(RegisterGroup):
 
-    class _HALL_CONFIG(Register):
+    class _CONFIG(Register):
 
         class _HALL_MAP(Field):
+
+            class _Choice(Choice):
+                def __init__(self, parent) -> None:
+                    super().__init__(parent)
+                    self.UVW  =  Option(0,  parent,  "UVW")
+                    self.UWV  =  Option(1,  parent,  "UWV")
+                    self.VUW  =  Option(2,  parent,  "VUW")
+                    self.WUV  =  Option(3,  parent,  "WUV")
+                    self.VWU  =  Option(4,  parent,  "VWU")
+                    self.WVU  =  Option(5,  parent,  "WVU")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("HALL_MAP", parent, access, mask, shift, signed=signed)
 
-                self.choice = None
+                self.choice = self._Choice(self)
 
         class _ANA_HALL_MAP(Field):
+
+            class _Choice(Choice):
+                def __init__(self, parent) -> None:
+                    super().__init__(parent)
+                    self.ANA_UVW  =  Option(0,  parent,  "ANA_UVW")
+                    self.ANA_UWV  =  Option(1,  parent,  "ANA_UWV")
+                    self.ANA_VUW  =  Option(2,  parent,  "ANA_VUW")
+                    self.ANA_WUV  =  Option(3,  parent,  "ANA_WUV")
+                    self.ANA_VWU  =  Option(4,  parent,  "ANA_VWU")
+                    self.ANA_WVU  =  Option(5,  parent,  "ANA_WVU")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("ANA_HALL_MAP", parent, access, mask, shift, signed=signed)
 
-                self.choice = None
+                self.choice = self._Choice(self)
 
         def __init__(self, parent, access, address, signed):
-            super().__init__("HALL_CONFIG", parent, access, address, signed)
+            super().__init__("CONFIG", parent, access, address, signed)
             self.HALL_MAP      =  self._HALL_MAP(    self,  Access.RW,  0x00000007,  0,  signed=False)
             self.ANA_HALL_MAP  =  self._ANA_HALL_MAP(self,  Access.RW,  0x00000070,  4,  signed=False)
 
@@ -6519,17 +6531,17 @@ class _HALL(RegisterGroup):
 
     def __init__(self, channel, block, width):
         super().__init__("HALL", channel, block, width)
-        self.HALL_CONFIG  =  self._HALL_CONFIG(self,  Access.RW,   0x0300,  False)
-        self.DIG_INFO     =  self._DIG_INFO(   self,  Access.R,    0x0301,  False)
-        self.ANA_INFO     =  self._ANA_INFO(   self,  Access.RW,   0x0302,  False)
-        self.UX           =  self._UX(         self,  Access.RW,   0x0303,  False)
-        self.VN           =  self._VN(         self,  Access.RW,   0x0304,  False)
-        self.WY           =  self._WY(         self,  Access.RW,   0x0305,  False)
-        self.UX_OUT       =  self._UX_OUT(     self,  Access.R,    0x0306,  True)
-        self.VN_OUT       =  self._VN_OUT(     self,  Access.R,    0x0307,  True)
-        self.WY_OUT       =  self._WY_OUT(     self,  Access.R,    0x0308,  True)
-        self.ANA_ENC      =  self._ANA_ENC(    self,  Access.R,    0x0309,  False)
-        self.DIG_EVENTS   =  self._DIG_EVENTS( self,  Access.RWC,  0x030A,  False)
+        self.CONFIG      =  self._CONFIG(    self,  Access.RW,   0x0300,  False)
+        self.DIG_INFO    =  self._DIG_INFO(  self,  Access.R,    0x0301,  False)
+        self.ANA_INFO    =  self._ANA_INFO(  self,  Access.RW,   0x0302,  False)
+        self.UX          =  self._UX(        self,  Access.RW,   0x0303,  False)
+        self.VN          =  self._VN(        self,  Access.RW,   0x0304,  False)
+        self.WY          =  self._WY(        self,  Access.RW,   0x0305,  False)
+        self.UX_OUT      =  self._UX_OUT(    self,  Access.R,    0x0306,  True)
+        self.VN_OUT      =  self._VN_OUT(    self,  Access.R,    0x0307,  True)
+        self.WY_OUT      =  self._WY_OUT(    self,  Access.R,    0x0308,  True)
+        self.ANA_ENC     =  self._ANA_ENC(   self,  Access.R,    0x0309,  False)
+        self.DIG_EVENTS  =  self._DIG_EVENTS(self,  Access.RWC,  0x030A,  False)
 
 class _UART(RegisterGroup):
 
@@ -6696,6 +6708,13 @@ class _UART(RegisterGroup):
 
                 self.choice = None
 
+        class _CRC_ERROR(Field):
+
+            def __init__(self, parent, access, mask, shift, signed):
+                super().__init__("CRC_ERROR", parent, access, mask, shift, signed=signed)
+
+                self.choice = None
+
         def __init__(self, parent, access, address, signed):
             super().__init__("EVENTS", parent, access, address, signed)
             self.AUTOBAUD_ERROR   =  self._AUTOBAUD_ERROR( self,  Access.RWC,  0x00000001,  0,  signed=False)
@@ -6704,6 +6723,7 @@ class _UART(RegisterGroup):
             self.RX_IDLE_TIMEOUT  =  self._RX_IDLE_TIMEOUT(self,  Access.RWC,  0x00000010,  4,  signed=False)
             self.START_BIT_ERROR  =  self._START_BIT_ERROR(self,  Access.RWC,  0x00000020,  5,  signed=False)
             self.STOP_BIT_ERROR   =  self._STOP_BIT_ERROR( self,  Access.RWC,  0x00000040,  6,  signed=False)
+            self.CRC_ERROR        =  self._CRC_ERROR(      self,  Access.RWC,  0x00000080,  7,  signed=False)
 
     class _RTMI_CH_0(Register):
 
@@ -6888,7 +6908,7 @@ class _UART(RegisterGroup):
         self.RTMI_CH_6  =  self._RTMI_CH_6(self,  Access.RW,   0x034A,  False)
         self.RTMI_CH_7  =  self._RTMI_CH_7(self,  Access.RW,   0x034B,  False)
 
-class _PELICAN(RegisterGroup):
+class _IO_CONTROLLER(RegisterGroup):
 
     class _CONTROL(Register):
 
@@ -6985,7 +7005,7 @@ class _PELICAN(RegisterGroup):
             self.RESPONSE_3  =  self._RESPONSE_3(self,  Access.RW,  0xFFFFFFFF,  0,  signed=False)
 
     def __init__(self, channel, block, width):
-        super().__init__("PELICAN", channel, block, width)
+        super().__init__("IO_CONTROLLER", channel, block, width)
         self.CONTROL     =  self._CONTROL(   self,  Access.RW,  0x0380,  False)
         self.COMMAND     =  self._COMMAND(   self,  Access.RW,  0x0381,  False)
         self.RESPONSE_0  =  self._RESPONSE_0(self,  Access.RW,  0x0382,  False)
@@ -7058,9 +7078,9 @@ class _TM_OTP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.HiZ0  =  Option(0,  parent,  "HiZ0")
-                    self.HiZ1  =  Option(1,  parent,  "HiZ1")
-                    self.HiZ2  =  Option(2,  parent,  "HiZ2")
+                    self.HIZ0  =  Option(0,  parent,  "HIZ0")
+                    self.HIZ1  =  Option(1,  parent,  "HIZ1")
+                    self.HIZ2  =  Option(2,  parent,  "HIZ2")
                     self.V0P9  =  Option(3,  parent,  "V0P9")
                     self.DVBE  =  Option(4,  parent,  "DVBE")
                     self.VBE   =  Option(5,  parent,  "VBE")
@@ -7105,7 +7125,7 @@ class _TM_OTP(RegisterGroup):
             class _Choice(Choice):
                 def __init__(self, parent) -> None:
                     super().__init__(parent)
-                    self.Off               =  Option(0,  parent,  "Off")
+                    self.OFF               =  Option(0,  parent,  "OFF")
                     self.IREF_TEST_LV      =  Option(1,  parent,  "IREF_TEST_LV")
                     self.IPU_ZTAT_TST      =  Option(3,  parent,  "IPU_ZTAT_TST")
                     self.I_PU_BGR_TST      =  Option(4,  parent,  "I_PU_BGR_TST")
@@ -7147,7 +7167,7 @@ class _TM_OTP(RegisterGroup):
                     self.NORMAL1              =  Option(4,  parent,  "NORMAL1")
                     self.CHARGING             =  Option(5,  parent,  "CHARGING")
                     self.PUMPING              =  Option(6,  parent,  "PUMPING")
-                    self.HiZ                  =  Option(7,  parent,  "HiZ")
+                    self.HIZ                  =  Option(7,  parent,  "HIZ")
 
             def __init__(self, parent, access, mask, shift, signed):
                 super().__init__("TM_PMP_DIG", parent, access, mask, shift, signed=signed)
