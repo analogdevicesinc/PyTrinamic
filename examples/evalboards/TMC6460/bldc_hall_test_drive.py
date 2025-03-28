@@ -16,6 +16,7 @@ Torque and flux PI coefficients are also set in the script,
 these should also be changed according to the used motor.
 """
 
+import logging
 import time
 
 try:
@@ -36,8 +37,14 @@ PERFORM_TEST_DRIVE = True
 HALL_IO_INVERSION = False
 HALL_MAPPING_VALUE = 1 # 0-5 : HALL.HALL_CONFIG.HALL_MAP
 
-# import logging
-# logging.basicConfig(level=logging.DEBUG)
+# # Uncomment these lines to enable logging of all communication
+# import sys
+# logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
+# # matplotlib and its dependencies can be noisy at the DEBUG level
+# # Turn them down to not pollute our logging output
+# logging.getLogger("matplotlib").setLevel(logging.WARN)
+# logging.getLogger("PIL").setLevel(logging.WARN)
+
 
 if not PERFORM_TEST_DRIVE and not FIND_NEW_HALL_OFFSET:
     print("Invalid configuration")

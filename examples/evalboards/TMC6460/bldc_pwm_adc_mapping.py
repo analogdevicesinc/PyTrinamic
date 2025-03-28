@@ -18,6 +18,16 @@ from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 from pytrinamic.tmcl import TMCLCommand
 
+# # Uncomment these lines to enable logging of all communication
+# import logging
+# import sys
+# logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
+# # matplotlib and its dependencies can be noisy at the DEBUG level
+# # Turn them down to not pollute our logging output
+# logging.getLogger("matplotlib").setLevel(logging.WARN)
+# logging.getLogger("PIL").setLevel(logging.WARN)
+
+
 with ConnectionManager().connect() as my_interface:
     # This line is necessary to assign when autodetection in the Landungsbruecke fails.
     # This will be fixed in future firmware release.
