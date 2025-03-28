@@ -66,7 +66,7 @@ with ConnectionManager().connect() as my_interface:
 
     # GATE DRIVER SETUP
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF) # external is more precise (default: INT_IREF)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.NO_LIMIT) # the (default: _200_V_uS) is too slow
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US) # the (default: _200_V_uS) is too slow
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice._50_mOhm) # the (default: _50_mOhm) allows a wider current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
 
