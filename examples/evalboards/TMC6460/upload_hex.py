@@ -7,9 +7,11 @@
 Uploads hex-file to SRAM
 """
 
-import time
 import argparse
+import time
 import os
+import sys
+
 import intelhex
 from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
@@ -19,11 +21,9 @@ from pytrinamic.evalboards import TMC6460_eval
 with ConnectionManager().connect() as my_interface:
     tmc6460_eval = TMC6460_eval(my_interface)
 
-    print("Configuring TMC6460...")
-
     parser = argparse.ArgumentParser()
     parser.add_argument("hexfile", type=argparse.FileType("r"), help="Hex file that needs to be uploaded")
-    parser.add_argument('--verify', default="verify", choices=['yes', 'no'], help="To verify that contents "
+    parser.add_argument('--verify', action=argparse.BooleanOptionalAction, default=True, help="To verify that contents "
                                                                                             "of program memory and "
                                                                                             "hex-file are equal")
     args = parser.parse_args()
@@ -33,58 +33,59 @@ with ConnectionManager().connect() as my_interface:
         print(f"Input file is not a hex file ({args.hexfile})")
         exit(1)
 
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xaa000000)
+    bl_version = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
+    print(f"Version: 0x{bl_version:08X}")
+
+    # Upper 3 bytes contain the program type
+    # Ensure that we are currently not running a program
+    if bl_version & 0xFFFFFF00 != 0x544D1000:
+        print("Error: IO controller is already running a program")
+        sys.exit(1)
+
     # load file
     hex_file = intelhex.IntelHex(args.hexfile)
     hex_file.padding = 0x00
     start_addr = hex_file.minaddr()
-    end_addr = hex_file.maxaddr()/2
+    end_addr   = hex_file.maxaddr()
+
+    assert start_addr == 0, "Expected starting address is 0"
+    assert end_addr < 0x2000
 
     # Download to TMC6460
-    print("Downloading Hex File ...")
-    address = start_addr
-    index = start_addr
-    failed = 0
-    while address < end_addr:
-        address_low = address & 0xff
-        address_high = ((address >> 8) & 0x0f) | 0xb0
-        data_low = hex_file[index]
-        print("Data low %#x" % data_low)
-        index += 1
-        data_high = hex_file[index]
-        print("Data high %#x" % data_high)
-        index += 1
-        print("Datagram: %#x" % ((address_high << 24) | (address_low << 16) | (data_high << 8)
-              | data_low))
+    print("Loading Hex File into TMC6460...")
+    for index in range(start_addr, end_addr, 2):
+        command  = 0xB0000000 # Write RAM. Bits 27:16 address, bits 15:0 data
+        command |= 0x0FFF0000 & ((index // 2) << 16)
+        command |= 0x0000FF00 & (hex_file[index+1] << 8)
+        command |= 0x000000FF & (hex_file[index])
 
-        tmc6460_eval.write(TMC6460.REGMAP.PELICAN.COMMAND, (address_high << 24) | (address_low << 16) | (data_high << 8)
-                           | data_low)
-        if args.verify == "yes":
-            address_high = ((address >> 8) & 0x0f) | 0xC0
-            tmc6460_eval.write(TMC6460.REGMAP.PELICAN.COMMAND, (address_high << 24) | (address_low << 16))
-            value = tmc6460_eval.read(TMC6460.REGMAP.PELICAN.RESPONSE_1)
-            value = value & 0xffff
-            print("Data read from memory: %#x" % tmc6460_eval.read(TMC6460.REGMAP.PELICAN.RESPONSE_1))
+        tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, command)
 
-            if (data_high != (value >> 8)) or (data_low != (value & 0xff)):
-                print("Content does not match!")
-                failed = 1
-                break
-        address += 1
-    if args.verify == "yes" and failed == 0:
+    if args.verify:
+        for index in range(start_addr, end_addr, 2):
+            command  = 0xC0000000 # Command: Read RAM. Bits 27:16 address
+            command |= 0x0FFF0000 & ((index // 2) << 16)
+            tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, command)
+            value = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
+
+            read_data = value & 0xFFFF
+            file_data = (hex_file[index+1] << 8) | hex_file[index]
+            if read_data != file_data:
+                print("Error: Verification failed - content does not match!")
+                sys.exit(1)
+
         print("Verification successful: contents of program memory and hex-file are equal!")
-    if failed == 0:
-        print("Start program in TM10 program memory ...")
+
+    print("Starting program in TM10 program memory ...")
 
     # Start program in TM10 memory
-    tmc6460_eval.write(TMC6460.REGMAP.PELICAN.COMMAND, 0xff000000)
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xff000000)
     time.sleep(0.05)
+
     # Get bootloader version
-    tmc6460_eval.write(TMC6460.REGMAP.PELICAN.COMMAND, 0xaa000000)
-    print("Bootloader version: %#x" % tmc6460_eval.read(TMC6460.REGMAP.PELICAN.RESPONSE_1))
-
-
-
-
-
-
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xaa000000)
+    time.sleep(0.05)
+    version = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
+    print(f"Bootloader version: 0x{version:08X}")
 
