@@ -52,8 +52,9 @@ PI_CURRENT_P_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
 PI_CURRENT_I      = 250
 PI_CURRENT_I_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
 
-
-### ADMT4000 SPI encoder settings
+### SPI Encoder parameters #####################################################
+# Comment in the respective encoder you are using
+### ADMT4000 SPI encoder settings ###
 # The encoder steps of the connected SPI encoder
 SPI_ENCODER_STEPS = 16384
 # Whether to invert the connected SPI encoder direction
@@ -87,6 +88,42 @@ SPI_SEND_DATA = 0x05000000 # ADMT4000: Read register 5
 
 # Idle time between datagrams where chip select is deasserted
 SPI_IDLE_TIME = 16
+
+
+### AS5047 SPI encoder settings ###
+# # The encoder steps of the connected SPI encoder
+# SPI_ENCODER_STEPS = 16384
+# # Whether to invert the connected SPI encoder direction
+# SPI_ENCODER_INVERT_DIRECTION = False
+# # What offset to apply to the SPI encoder electrical angle
+# SPI_ENCODER_OFFSET_PHI_E = 0
+#
+# # The SPI mode of the connected SPI encoder
+# # - 0: CPOL=0, CPHA=0
+# # - 1: CPOL=0, CPHA=1
+# # - 2: CPOL=1, CPHA=0
+# # - 3: CPOL=1, CPHA=1
+# SPI_BUS_MODE = 1
+#
+# # Select the SPI frequency: 3MHz - 117187 Hz
+# # If the exact frequency cannot be represented, this script will round down.
+# SPI_FREQUENCY_SELECTION = 3_000_000 # Hz
+#
+# # SPI data bits for the angle polling datagram
+# SPI_BITS = 16
+#
+# # Bits of the reply datagram containing the angle data
+# # The set bits must be in order for the reference IO controller program,
+# # but may have gaps.
+# SPI_DATA_MASK = 0x00003FFF # AS5047: Bits 13:0 report the angle
+#
+# # Bits to send for angle polling datagrams
+# # These bits are sent MSB-to-LSB, starting at the 32-bit MSB
+# # For data lengths less than 32, lowest bits are not sent.
+# SPI_SEND_DATA = 0xFFFFFFFF # AS5047
+#
+# # Idle time between datagrams where chip select is deasserted
+# SPI_IDLE_TIME = 16
 
 ### Script sequence control ####################################################
 ### Openloop detection sequence: Turn the motor, poll SPI encoder
