@@ -8,6 +8,7 @@ Uploads hex-file to SRAM
 """
 
 import argparse
+import logging
 import time
 import os
 import sys
@@ -26,7 +27,20 @@ with ConnectionManager().connect() as my_interface:
     parser.add_argument('--verify', action=argparse.BooleanOptionalAction, default=True, help="To verify that contents "
                                                                                             "of program memory and "
                                                                                             "hex-file are equal")
+    parser.add_argument('-v', '--verbose', action="count", default=0, help="Verbosity level")
     args = parser.parse_args()
+
+    if args.verbose == 0:
+        log_level = logging.ERROR
+    elif args.verbose == 1:
+        log_level = logging.WARNING
+    elif args.verbose == 2:
+        log_level = logging.INFO
+    elif args.verbose >= 3:
+        log_level = logging.DEBUG
+
+    # Create local logger
+    logging.basicConfig(stream=sys.stdout, level=log_level)
 
     # Check the input file type
     if os.path.splitext(args.hexfile.name)[1] != ".hex":
@@ -63,6 +77,7 @@ with ConnectionManager().connect() as my_interface:
         tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, command)
 
     if args.verify:
+        print("Verifying upload...")
         for index in range(start_addr, end_addr, 2):
             command  = 0xC0000000 # Command: Read RAM. Bits 27:16 address
             command |= 0x0FFF0000 & ((index // 2) << 16)
@@ -87,5 +102,5 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xaa000000)
     time.sleep(0.05)
     version = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
-    print(f"Bootloader version: 0x{version:08X}")
+    print(f"Running version: 0x{version:08X}")
 
