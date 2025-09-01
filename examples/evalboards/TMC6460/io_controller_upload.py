@@ -47,6 +47,11 @@ with ConnectionManager().connect() as my_interface:
         print(f"Input file is not a hex file ({args.hexfile})")
         exit(1)
 
+    # Turn the IOController off
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0x00000000)
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_0, 0x00000000)
+
+    # Read out the running version
     tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xaa000000)
     bl_version = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
     print(f"Version: 0x{bl_version:08X}")
@@ -97,6 +102,10 @@ with ConnectionManager().connect() as my_interface:
     # Start program in TM10 memory
     tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xff000000)
     time.sleep(0.05)
+
+    # Turn the IOController off
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0x00000000)
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_0, 0x00000000)
 
     # Get bootloader version
     tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xaa000000)
