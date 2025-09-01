@@ -56,9 +56,21 @@ with ConnectionManager().connect() as my_interface:
     bl_version = tmc6460_eval.read(TMC6460.REGMAP.IO_CONTROLLER.RESPONSE_1)
     print(f"Version: 0x{bl_version:08X}")
 
-    # Upper 3 bytes contain the program type
-    # Ensure that we are currently not running a program
-    if bl_version & 0xFFFFFF00 != 0x544D1000:
+    def is_unprogrammed(program_version):
+        # Upper 3 bytes contain the program type
+        # Ensure that we are currently not running a program
+
+        # P1 ROM code
+        if program_version & 0xFFFFFF00 == 0x544D1000:
+            return True
+
+        # P2 ROM code
+        if program_version & 0xFFFFFF00 == 0x64600000:
+            return True
+
+        return False
+
+    if not is_unprogrammed(bl_version):
         print("Error: IO controller is already running a program")
         sys.exit(1)
 
@@ -100,7 +112,7 @@ with ConnectionManager().connect() as my_interface:
     print("Starting program in TM10 program memory ...")
 
     # Start program in TM10 memory
-    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xff000000)
+    tmc6460_eval.write(TMC6460.REGMAP.IO_CONTROLLER.COMMAND, 0xFFFFFFFF)
     time.sleep(0.05)
 
     # Turn the IOController off
