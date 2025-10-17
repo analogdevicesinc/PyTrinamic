@@ -54,7 +54,7 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1) # (default: x1 gain)
 
     # GATE DRIVER SETUP
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF) # external is more precise (default: INT_IREF)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.USE_INTERNAL_R_REF.choice.EXT_IREF) # external is more precise (default: INT_IREF)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US) # the (default: _200_V_uS) is too slow
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_50_MOHM) # (default: 50 mOhm) allows the widest current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
@@ -131,10 +131,10 @@ with ConnectionManager().connect() as my_interface:
     ### When using two ABN encoders:
     # Example when using two separate ABN encoders e.g. first one in channel A for
     # Phi E generation, second one after a gearbox in channel B for velocity and position
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, (ABN_PPR*4) - 1)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_COUNT)
-    #tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 256)
+    # tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
+    # tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, (ABN_PPR*4) - 1)
+    # tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_2_COUNT)
+    # tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 256)
 
     # PHI E, VELOCITY AND POSITION FEEDBACK SETUP
     # The input for the Phi E generator, the velocity meter and the position decoder
@@ -159,24 +159,24 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.POSITION_SRC.choice.LOOKUP_B)
         # Both velocity meters share the same input; in this case make use the LUT
         # channel B, which was previously configured with the source of ABN_1_COUNT
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SAMPLING, 0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SAMPLING, 0)
         # Downsampling by skipping every X PWM cycles (default=0)
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SCALING, 6991)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SCALING, 6991)
         # vel_scaling = 2^24/60,000,000 * f_PWM/(VEL_SAMPLING+1),
         # f_PWM should be calculated accoriding to the value set in MCC_CONFIG.PWM_PERIOD.MAX_COUNT
         # This value is used so that the output of both velocity meters have the same resulting scale
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.V_METER.VEL_SYNC, 0) # 0=PMW_C(default), 1=PWM_Z
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER.POS_DEV_TIMER, 0xFFF0) # (default=0xFFF0)
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER.POS_DEV_MIN, 1) # (default=1)
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.SV_METER_FILTER.FILTER_WIDTH, 3) # moving average filter window width (default=0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SYNC_SRC, 0) # 0=PMW_C(default), 1=PWM_Z
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_CONF.POS_DEV_TIMER, 0xFFF0) # (default=0xFFF0)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_CONF.POS_DEV_MIN, 1) # (default=1)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_FILTER.FILTER_WIDTH, 3) # moving average filter window width (default=0)
         # The three writes above are used to configure the slow velocity meter
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VEL_OUTPUT_SELECT.choice.SLOW_VEL_METER)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VELOCITY_SELECTION.choice.VELOCITY_PER)
         # Only one velocity meter can be used as an input for the FOC controller,
         # however, by configuring both meters already we allow to change
         # which meter is used at a later point, even on-the-fly 
 
     # Position decoder
-    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VEL_SRC.choice.LOOKUP_B)
+    tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VELOCITY_SRC.choice.LOOKUP_B)
         # Position decoder to use LUT channel B, thus the ABN_FREE
 
     # PI CONTROLLER SETUP

@@ -226,7 +226,7 @@ def main():
 
         ### GATE DRIVER SETUP
         # Select external current reference as it is more precise (default: INT_IREF)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.IREF_SEL.choice.EXT_IREF)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.USE_INTERNAL_R_REF.choice.EXT_IREF)
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SLEWRATE_400_V_PER_US)
         # The default 50 mOhm LS_RES_ON allows the widest current range
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_50_MOHM)
@@ -345,7 +345,7 @@ def main():
                 tmc6460_eval.write(TMC6460.REGMAP.RAMPER.A_MAX.A_MAX, 250)
                 tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, (-OPENLOOP_VELOCITY if not invert_direction else OPENLOOP_VELOCITY))
 
-                while not tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.VELOCITY_REACHED):
+                while not tmc6460_eval.read(TMC6460.REGMAP.RAMPER.STATUS.V_REACHED_STATUS):
                     time.sleep(1)#0.2)
 
                 # Log the required data
