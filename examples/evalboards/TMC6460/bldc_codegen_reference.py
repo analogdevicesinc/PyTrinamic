@@ -52,8 +52,8 @@ class Wizard:
         PWM_MAXCNT = 4800
 
         PRIMARY_FEEDBACK = "Hall"
-        SECONDARY_FEEDBACK = "primary"
-        SECONDARY_USAGE = "velocity & position"
+        SECONDARY_FEEDBACK = "primary" # Note: The wizard only supports "primary" right now!
+        SECONDARY_USAGE = "velocity & position" # Note: Not supported in this script yet!
 
     class CSAPage:
         LS_RES_ON = "RES_50_MOHM"
@@ -165,6 +165,36 @@ with ConnectionManager().connect() as my_interface:
             #    No need to generate this, as the IDE cannot have an invalid value for its dropdown ;)
             raise ValueError("Invalid selection for PRIMARY_FEEDBACK")
 
+        # GENERATOR NOTE:
+        #   Don't generate this if/else, or the if/elif/.../else chain after
+        #   Only generate the right block of the chain depending on wizard selection.
+        if Wizard.BasicPage.SECONDARY_FEEDBACK == "primary":
+            secondary_feedback = Wizard.BasicPage.PRIMARY_FEEDBACK
+        else:
+            secondary_feedback = Wizard.BasicPage.SECONDARY_FEEDBACK
+        if secondary_feedback == "ABN":
+            raise NotImplementedError("WIP") # ToDo: Implement this
+        if secondary_feedback == "Hall":
+            # Feedback engine - Hall velocity feedback via channel B
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.HALL_COUNT)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 16384) # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.LUT.LOOKUP_B_EN, 0)
+
+        # Configure fast velocity meter
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SYNC_SRC, 0)   # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SAMPLING, 0)   # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_FRQ_CONF.VELOCITY_SCALING, 6991) # 2^24/60,000,000 * f_PWM/(VEL_SAMPLING+1)
+
+        # Configure slow velocity meter
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_CONF.POS_DEV_MIN, 1)        # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_CONF.POS_DEV_TIMER, 0xFFF0) # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.VELOCITY_PER_FILTER.FILTER_WIDTH, 3)     # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+
+        # Select velocity & position source
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VELOCITY_SRC.choice.LOOKUP_B) # ToDo: This will depend on Wizard.BasicPage.SECONDARY_USAGE
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.POSITION_SRC.choice.LOOKUP_B) # ToDo: This will depend on Wizard.BasicPage.SECONDARY_USAGE
+        tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.VELOCITY_SELECTION.choice.VELOCITY_PER)
+
     if GEN_SETTING_EXAMPLE_SELECTION == "OPENLOOP_ROTATION":
         ### Openloop rotation ######################################################
         # Set ramper parameters for openloop velocity movement
@@ -218,7 +248,9 @@ with ConnectionManager().connect() as my_interface:
         rotation_time = 3
         start_time = time.time()
         while (time.time() - start_time) < rotation_time:
-            time.sleep(0.1)
+            actual_velocity = tmc6460_eval.read(TMC6460.REGMAP.FOC.PID_VELOCITY_ACTUAL)
+            print("\tVelocity:", actual_velocity)
+            time.sleep(0.2)
 
         # Stop motor
         print("Stopping motor...")
@@ -230,7 +262,9 @@ with ConnectionManager().connect() as my_interface:
         tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, -Wizard.TestDrivePage.TARGET_TORQUE)
         start_time = time.time()
         while (time.time() - start_time) < rotation_time:
-            time.sleep(0.1)
+            actual_velocity = tmc6460_eval.read(TMC6460.REGMAP.FOC.PID_VELOCITY_ACTUAL)
+            print("\tVelocity:", actual_velocity)
+            time.sleep(0.2)
 
         # Stop motor
         print("Stopping motor...")
@@ -240,6 +274,5 @@ with ConnectionManager().connect() as my_interface:
         print("Turning system off...")
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_ON)
         #tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 0) # ToDo: Don't generate this yet, lets have the wizard support DRV_EN better first
-
 
     print("Done!")
