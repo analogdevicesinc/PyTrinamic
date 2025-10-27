@@ -51,7 +51,7 @@ class Wizard:
         N_POLE_PAIRS = 4
         PWM_MAXCNT = 4800
 
-        PRIMARY_FEEDBACK = "Hall"
+        PRIMARY_FEEDBACK = "ABN"
         SECONDARY_FEEDBACK = "primary" # Note: The wizard only supports "primary" right now!
         SECONDARY_USAGE = "velocity & position" # Note: Not supported in this script yet!
 
@@ -72,6 +72,11 @@ class Wizard:
         CURRENT_I = 2642
         CURRENT_P_NORM = 0
         CURRENT_I_NORM = 1
+
+    class ABNConfigPage:
+        INV_DIR = False
+        CPR = 4096
+        INIT_MODE = "FORCE_ZERO" # Note: This selection does not exist in the wizard right now. We'll add that sometime in the future
 
     class HallConfigPage:
         INV_DIR = True
@@ -135,7 +140,22 @@ with ConnectionManager().connect() as my_interface:
         # GENERATOR_NOTE: Do not generate this if/else chain, only generate the needed block
         if Wizard.BasicPage.PRIMARY_FEEDBACK == "ABN":
             # Feedback engine - ABN feedback
-            raise NotImplementedError("WIP") # ToDo: Implement this
+            tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.INV_DIR, Wizard.ABNConfigPage.INV_DIR)
+            tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.CPR, Wizard.ABNConfigPage.CPR - 1) # GENERATOR NOTE: The "- 1" should be part of the generated output
+            tmc6460_eval.write(TMC6460.REGMAP.ABN.CONFIG.CLN, 0)
+
+            # GENERATOR NOTE: ToDo: ABN N channel support
+
+            # Feedback engine - Hall angle feedback via channel A
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.SRC_SEL_A.choice.ABN_1)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_A.CPR_INV_A, 2**24 // Wizard.ABNConfigPage.CPR) # GENERATOR NOTE: Generate the equation here, don't just fill in the value
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.PHI_E_OFFSET.PHI_E_OFFSET, 0)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.LUT.LOOKUP_A_EN, 0)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_SRC.choice.LOOKUP_A)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.OUTPUT_CONF.PHI_E_MUL_FACTOR, Wizard.BasicPage.N_POLE_PAIRS)
+
+            # Ensure the ramper does not override the feedback engine's PHI_E
+            tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, 0)
         elif Wizard.BasicPage.PRIMARY_FEEDBACK == "Hall":
             # Hall configuration
             tmc6460_eval.write(getattr(TMC6460.REGMAP.HALL.MAP_CONFIG.HALL_MAP.choice, Wizard.HallConfigPage.HALL_MAP))
@@ -173,7 +193,10 @@ with ConnectionManager().connect() as my_interface:
         else:
             secondary_feedback = Wizard.BasicPage.SECONDARY_FEEDBACK
         if secondary_feedback == "ABN":
-            raise NotImplementedError("WIP") # ToDo: Implement this
+            # Feedback engine - ABN velocity feedback via channel B
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.ABN_1_FREE)
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.CPR_INV_B, 256) # ToDo: This is going to be a tunable from the Velocity pages. For now hardcode this
+            tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.LUT.LOOKUP_B_EN, 0)
         if secondary_feedback == "Hall":
             # Feedback engine - Hall velocity feedback via channel B
             tmc6460_eval.write(TMC6460.REGMAP.FEEDBACK.CONF_CH_B.SRC_SEL_B.choice.HALL_COUNT)
@@ -241,6 +264,40 @@ with ConnectionManager().connect() as my_interface:
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.PWM.CHOP.choice.CENTERED)
         tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET, 0)
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
+
+        # GENERATOR NOTE: This below if condition is meant as "is ABN used at all?"
+        if Wizard.BasicPage.PRIMARY_FEEDBACK == "ABN" or Wizard.BasicPage.SECONDARY_FEEDBACK == "ABN":
+            # Initialize ABN feedback
+            # GENERATOR NOTE: Don't generate this if/else, just the taken branch
+            if Wizard.ABNConfigPage.INIT_MODE == "FORCE_ZERO":
+                print("Initializing ABN feedback using forced zero method")
+                # Set ramper for position mode and use it to generate a Phi E of 0
+                tmc6460_eval.write(TMC6460.REGMAP.RAMPER.POSITION.POSITION, 0)
+                tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_MODE.choice.RAMP_POSITION)
+                tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN, 1)
+                tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, 1)
+
+                # Apply a target flux to pull the motor into a known position
+                tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, Wizard.OpenloopWidget.OPENLOOP_CURRENT)
+
+                # Wait for motor to settle
+                time.sleep(1)
+
+                # Clear the ABN count, this ensures the encoder and the motor's Phi E are in sync
+                tmc6460_eval.write(TMC6460.REGMAP.ABN.COUNT.COUNT, 0)
+
+                # Turn off the flux input and resume closed loop operation
+                tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, 0)
+                tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, 0)
+
+            else:
+                # GENERATOR NOTE:
+                #    This exception is just a sanity check for running this reference script
+                #    No need to generate this, as the IDE cannot have an invalid value for its dropdown ;)
+                raise ValueError("Invalid value for Wizard.ABNConfigPage.INIT_MODE")
+
+            print("Encoder initialized")
+            time.sleep(1)
 
         # Spin for a few seconds
         print("Applying forward torque...")
