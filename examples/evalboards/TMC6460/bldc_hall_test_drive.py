@@ -117,7 +117,7 @@ with ConnectionManager().connect() as my_interface:
     # For digital Hall sensors, only the mapping of the UVW inputs can be set,
     # the mapping can be changed to correct for signals connected in the
     # wrong order or to reverse the direction of the detected count.
-    tmc6460_eval.write(TMC6460.REGMAP.HALL.CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
+    tmc6460_eval.write(TMC6460.REGMAP.HALL.MAP_CONFIG.HALL_MAP, HALL_MAPPING_VALUE) # (default mapping)
 
     # Set the IO inversion of the hall inputs
     tmc6460_eval.write(TMC6460.REGMAP.CHIP.IO_CONFIG.INV_PIN_HALL_U, HALL_IO_INVERSION)
@@ -232,8 +232,8 @@ with ConnectionManager().connect() as my_interface:
 
         # Set ramper for velocity mode and use it to generate a Phi E
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_MODE.choice.RAMP_VELOCITY)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN, True)
+        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, True)
 
         offsets = []
         directions_valid = []
@@ -281,8 +281,8 @@ with ConnectionManager().connect() as my_interface:
     
             # Log the required data
             print("Retrieving the needed data...")
-            dl.start_logging()
-            dl.wait_till_done()
+            dl.start_capture()
+            dl.wait_for_capture_completion()
 
             # Stop the motor and turn down the set flux
             tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, 0)

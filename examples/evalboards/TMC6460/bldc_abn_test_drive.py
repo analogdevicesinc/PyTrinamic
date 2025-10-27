@@ -32,7 +32,7 @@ N_POLE_PAIRS = 4
 
 # ABN sensor pulses-per-rotation (PPR).
 # Note that the TMC6460 uses counts-per-rotation (CPR = PPR*4) internally.
-ABN_PPR = 4096
+ABN_PPR = 1024
 
 INITIALIZATION_CURRENT = 5000 # Used during initial alignment
 TARGET_CURRENT         = 2000 # Used during test drive
@@ -206,11 +206,11 @@ with ConnectionManager().connect() as my_interface:
 
     # Set ramper for position mode and use it to generate a Phi E
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_MODE.choice.RAMP_POSITION)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN.choice.ENABLE)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.ENABLE)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_EN, True)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, True)
 
     # Enable torque control mode (current open loop) and set a fixed flux without any torque
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET, 0)
+    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET, 500)
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.TORQUE)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, INITIALIZATION_CURRENT)
 
@@ -243,7 +243,7 @@ with ConnectionManager().connect() as my_interface:
 
     print()
     print("Turning the motor in torque mode (current closed loop)...")
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E.choice.DISABLE)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.RAMP_USE_PHI_E, False)
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_TORQUE_TARGET, TARGET_CURRENT)
     for i in reversed(range(5)):
         print(f"{i+1} s remaining", flush=True)
