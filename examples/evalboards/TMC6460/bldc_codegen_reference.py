@@ -202,7 +202,7 @@ with ConnectionManager().connect() as my_interface:
 
         print("Turning system off...")
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_ON)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 0)
+        #tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 0) # ToDo: Don't generate this yet, lets have the wizard support DRV_EN better first
     elif GEN_SETTING_EXAMPLE_SELECTION == "CLOSEDLOOP_TORQUE":
         ### Torque mode operation ##################################################
         # Enable current control mode
@@ -239,7 +239,7 @@ with ConnectionManager().connect() as my_interface:
 
         print("Turning system off...")
         tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.MOTION_MODE.choice.PWM_ON)
-        tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 0)
+        #tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 0) # ToDo: Don't generate this yet, lets have the wizard support DRV_EN better first
 
 
     print("Done!")
