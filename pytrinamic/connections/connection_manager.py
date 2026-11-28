@@ -19,6 +19,7 @@ from ..connections import UartIcInterface
 from ..connections import UsbTmclInterface
 from ..connections import SlcanTmclInterface
 from ..connections import IxxatTmclInterface
+from ..connections import CansubTmclInterface
 from ..connections import SocketTmclInterface
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,7 @@ class ConnectionManager:
         _Interface("uart_ic", UartIcInterface, 9600),
         _Interface("usb_tmcl", UsbTmclInterface, 115200),
         _Interface("ixxat_tmcl", IxxatTmclInterface, 1000000),
+        _Interface("cansub_tmcl", CansubTmclInterface, 1000000),
         _Interface("socket_serial_tmcl", SocketTmclInterface, 1000000),
     ]
 

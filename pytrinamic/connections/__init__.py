@@ -9,4 +9,5 @@ from .usb_tmcl_interface import UsbTmclInterface
 from .can_tmcl_interface import CanTmclInterface
 from .can_tmcl.slcan_tmcl_interface import SlcanTmclInterface
 from .can_tmcl.ixxat_tmcl_interface import IxxatTmclInterface
+from .can_tmcl.cansub_tmcl_interface import CansubTmclInterface
 from .connection_manager import ConnectionManager
