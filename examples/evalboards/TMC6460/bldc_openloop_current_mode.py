@@ -5,7 +5,7 @@
 
 """
 This script configures and controls a motor using the TMC6460 evaluation board
-current controled openloop angle mode.
+current controlled openloop angle mode.
 The script assumes that a BLDC motor is connected to the evaluation board.
 """
 
@@ -14,24 +14,18 @@ import time
 from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
-from pytrinamic.tmcl import TMCLCommand
-
-# # Uncomment these lines to enable logging of all communication
-# import logging
-# import sys
-# logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
 
 ### Parameters #################################################################
 N_POLE_PAIRS = 4
 
-OPENLOOP_VELOCITY = 20000
-OPENLOOP_CURRENT  = 5000
+OPENLOOP_VELOCITY = 20000  # Internal units
+OPENLOOP_CURRENT = 5000  # Internal units
 
 # These are default PI values that are very conservative
-PI_CURRENT_P      = 200
-PI_CURRENT_P_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
-PI_CURRENT_I      = 250
-PI_CURRENT_I_NORM = 1    # 0=NO_SHIFT, 1=RSHIFT_8
+PI_CURRENT_P = 200
+PI_CURRENT_P_NORM = 1  # 0=NO_SHIFT, 1=RSHIFT_8
+PI_CURRENT_I = 250
+PI_CURRENT_I_NORM = 1  # 0=NO_SHIFT, 1=RSHIFT_8
 
 ################################################################################
 
@@ -44,12 +38,18 @@ with ConnectionManager().connect() as my_interface:
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.MOTOR_MOTION.N_POLE_PAIRS, N_POLE_PAIRS)
 
     # ADC and CSA setup
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1) # (default: x1 gain)
+    tmc6460_eval.write(TMC6460.REGMAP.MCC_ADC.CSA_GAIN.CSA_GAIN.choice.X1)  # (default: x1 gain)
 
     # Gate driver setup
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.USE_INTERNAL_R_REF, 0) # external is more precise over temperature (default: 1)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SR_400_V_PER_US) # (default: SR_200_V_PER_US)
-    tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_55_MOHM) # (default: RES_55_MOHM) allows the widest current range
+    tmc6460_eval.write(
+        TMC6460.REGMAP.MCC_CONFIG.GDRV.USE_INTERNAL_R_REF, 0
+    )  # external is more precise over temperature (default: 1)
+    tmc6460_eval.write(
+        TMC6460.REGMAP.MCC_CONFIG.GDRV.SLEW_RATE.choice.SR_400_V_PER_US
+    )  # (default: SR_200_V_PER_US)
+    tmc6460_eval.write(
+        TMC6460.REGMAP.MCC_CONFIG.GDRV.LS_RES_ON.choice.RES_55_MOHM
+    )  # (default: RES_55_MOHM) allows the widest current range
     tmc6460_eval.write(TMC6460.REGMAP.MCC_CONFIG.GDRV.DRV_EN_BIT, 1)
 
     # PWM setup
@@ -81,7 +81,9 @@ with ConnectionManager().connect() as my_interface:
     print("Turning motor...")
     # We use a flux current in openloop angle operation to avoid a 90° angle offset
     tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_TORQUE_FLUX_TARGET.PID_FLUX_TARGET, OPENLOOP_CURRENT)
-    tmc6460_eval.write(TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, OPENLOOP_VELOCITY)
+    tmc6460_eval.write(
+        TMC6460.REGMAP.FOC.PID_VELOCITY_TARGET.PID_VELOCITY_TARGET, OPENLOOP_VELOCITY
+    )
 
     start_time = time.time()
     while (time.time() - start_time) < 5:

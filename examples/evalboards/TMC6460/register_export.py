@@ -25,7 +25,7 @@ with ConnectionManager().connect() as my_interface:
     output_lines = []
     output_lines.append("TMC6460 Register Export")
     output_lines.append(f"Date/Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    output_lines.append(f"Read only registers excluded") if EXCLUDE_READ_ONLY else None
+    output_lines.append("Read only registers excluded") if EXCLUDE_READ_ONLY else None
     output_lines.append("===============================================================\n")
 
     # Iterate over all registers and their fields in the register map
@@ -52,8 +52,7 @@ with ConnectionManager().connect() as my_interface:
 
     if FILE_NAME != None:
         with open(FILE_NAME, "w") as f:
-            for line in output_lines:
-                f.write(line + "\n")
+            f.writelines(line + "\n" for line in output_lines)
         print(f"Register output stored in {FILE_NAME}")
     else:
         for line in output_lines:

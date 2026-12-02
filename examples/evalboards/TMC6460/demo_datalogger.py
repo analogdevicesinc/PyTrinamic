@@ -6,21 +6,14 @@
 This example showcases the basic usage of the new datalogger interface.
 It allows a more streamlined data acquisition based on mechanisms such as
 RAMDebug.
-
-Note that this interface is still in active development and may change by the
-time the TMC6460 is fully released!
 """
+
 from pytrinamic.connections import ConnectionManager
 from pytrinamic.ic import TMC6460
 from pytrinamic.evalboards import TMC6460_eval
 
-# # Uncomment these lines to enable logging of all communication
-# import logging
-# import sys
-# logging.basicConfig(level=logging.DEBUG, stream=sys.stdout)
 
 with ConnectionManager().connect() as my_interface:
-
     tmc6460_eval = TMC6460_eval(my_interface)
 
     dl = tmc6460_eval.datalogger
@@ -74,10 +67,9 @@ with ConnectionManager().connect() as my_interface:
     dl.config.trigger.on_data = TMC6460.REGMAP.RAMPER.PHI_E.PHI_E
     dl.config.trigger.threshold = 0
     dl.config.trigger.edge = dl.TriggerEdge.RISING
-    dl.config.trigger.pretrigger_samples_per_channel=5
-    
-    dl.start_capture()
+    dl.config.trigger.pretrigger_samples_per_channel = 5
 
+    dl.start_capture()
 
     # Wait until the requested amount of pretrigger samples were captured
     dl.wait_for_pretrigger_completion()
