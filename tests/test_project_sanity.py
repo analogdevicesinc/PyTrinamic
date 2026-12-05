@@ -4,8 +4,14 @@
 """Check if the project is sane."""
 
 import pathlib
+import pkgutil
 import re
+import subprocess
+import sys
 
+import pytest
+
+import pytrinamic
 import pytrinamic.version
 
 
@@ -31,3 +37,23 @@ def test_connection_manager():
     from pytrinamic.connections import ConnectionManager
 
     _ = ConnectionManager()
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    sorted(
+        module_info.name
+        for module_info in pkgutil.iter_modules(pytrinamic.__path__, prefix="pytrinamic.")
+    ),
+)
+def test_import_in_fresh_interpreter(module_name):
+    """Check if each module and subpackage of pytrinamic can be imported on its own.
+
+    Every import runs in a fresh interpreter, so modules imported earlier cannot hide a circular
+    import that only shows up for a certain import order (see issue #134).
+    """
+
+    result = subprocess.run(
+        [sys.executable, "-c", f"import {module_name}"], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr

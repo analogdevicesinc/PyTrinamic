@@ -12,17 +12,22 @@ Improvements/Todo:
 """
 
 from __future__ import annotations
-from typing import Union, List, Dict, Tuple, Optional
+from typing import Union, List, Dict, Tuple, Optional, TYPE_CHECKING
 from dataclasses import dataclass
 from enum import Enum, auto
 import warnings
 import math
 
 from pytrinamic.rd import Rd
-from pytrinamic.modules.tmcl_module import ParameterGroup, Parameter
-from pytrinamic.ic.tmc_ic import Register, Field
 from pytrinamic.helpers import to_signed_32
 import time
+
+if TYPE_CHECKING:
+    # At runtime, these are imported where they are used. Importing them here would run the
+    # `pytrinamic.modules` and `pytrinamic.ic` package `__init__` files, which import products
+    # that use the DataLogger themselves, resulting in a circular import (see issue #134).
+    from pytrinamic.modules.tmcl_module import Parameter
+    from pytrinamic.ic.tmc_ic import Register, Field
 
 
 class DataLoggerConfigError(Exception):
@@ -51,6 +56,8 @@ class DataLogger:
 
         @classmethod
         def from_parameter(cls, parameter: Parameter, axis: int = 0) -> DataLogger.DataTypeAp:
+            from pytrinamic.modules.tmcl_module import Parameter
+
             return cls(
                 index=parameter.index,
                 axis=axis,
@@ -73,6 +80,8 @@ class DataLogger:
 
         @classmethod
         def from_parameter(cls, parameter: Parameter) -> DataLogger.DataTypeGp:
+            from pytrinamic.modules.tmcl_module import Parameter
+
             return cls(
                 index=parameter.index,
                 bank=parameter.block,
@@ -339,7 +348,9 @@ class DataLogger:
             edge: TriggerEdge,
             pretrigger_samples_per_channel: int = 0,
         ) -> None:
-        
+        from pytrinamic.modules.tmcl_module import Parameter
+        from pytrinamic.ic.tmc_ic import Register, Field
+
         if isinstance(on_data, (Parameter, Register, Field)):
             self._trigger_on = self._transform_to_datatype(on_data)
         else:
@@ -396,7 +407,7 @@ class DataLogger:
             self._log_data = []
             for x in self.config.log_data:
                 dt = self._transform_to_datatype(x)
-                if isinstance(x, Field):
+                if isinstance(dt, DataLogger.DataTypeField):
                     self._log_data.append(self._RequestEntry(name=f"{x.parent.name}.{x.name}", datatype=dt, request_object=x))
                 else:
                     self._log_data.append(self._RequestEntry(name=x.name, datatype=dt, request_object=x))
@@ -623,6 +634,9 @@ class DataLogger:
             raise ValueError("Unknown DataType")
         
     def _transform_to_datatype(self, x: Union[Parameter, Register, Field]) -> DataLogger.DataType:
+        from pytrinamic.modules.tmcl_module import ParameterGroup, Parameter
+        from pytrinamic.ic.tmc_ic import Register, Field
+
         if isinstance(x, Parameter):
             if x.category == ParameterGroup.Category.AXIS:
                 return self.DataTypeAp.from_parameter(x)
